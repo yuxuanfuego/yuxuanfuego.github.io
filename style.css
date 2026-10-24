@@ -224,6 +224,9 @@ html[lang="zh"] h2 {
 }
 
 .profile-copy .profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
   margin-top: 1.5em;
 }
 
@@ -287,10 +290,71 @@ h2 {
   white-space: nowrap;
 }
 
-.empty-copy {
-  margin: 1rem 0 0;
+.project-item {
+  margin-top: 1rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--rule);
+}
+
+.project-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.project-heading h3 {
+  margin: 0;
+  font-family: "Cormorant Garamond", Garamond, Georgia, serif;
+  font-size: clamp(1.75rem, 2.25vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.project-heading time,
+.project-meta {
   color: var(--muted);
-  font-size: clamp(1.08rem, 1.35vw, 1.35rem);
+}
+
+.project-heading time {
+  font-size: 0.9rem;
+}
+
+.project-description {
+  max-width: 44rem;
+  margin: 0.85rem 0 0;
+  font-size: clamp(1.14rem, 1.45vw, 1.46rem);
+  line-height: 1.38;
+}
+
+.project-meta {
+  margin: 0.65rem 0 0;
+  font-size: clamp(0.98rem, 1.15vw, 1.14rem);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  margin: 1rem 0 0;
+  font-size: clamp(1.02rem, 1.2vw, 1.2rem);
+}
+
+.project-media {
+  margin: 1.65rem 0 0;
+  border: 1px solid #deded9;
+  background: #ecece8;
+}
+
+.project-media a,
+.project-image {
+  display: block;
+}
+
+.project-image {
+  width: 100%;
+  height: auto;
 }
 
 .site-footer {
@@ -392,6 +456,14 @@ h2 {
   .publication-item time {
     color: var(--muted);
     font-size: 0.78rem;
+  }
+
+  .project-item {
+    padding-top: 1rem;
+  }
+
+  .project-media {
+    margin-top: 1.35rem;
   }
 }
 

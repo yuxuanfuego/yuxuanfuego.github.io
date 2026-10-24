@@ -3,16 +3,23 @@ const translations = {
     skip: "Skip to content",
     navHome: "About",
     navPublications: "Publications",
-    navThoughts: "Thoughts",
-    bioOne: "I am an AI researcher based in Shanghai.",
+    navProject: "Projects",
+    bioOne: "I am an AI researcher and independent developer based in Shanghai.",
     bioTwo: "My research interests include agents and reinforcement learning.",
     bioThree:
       "My recent work explores proactive agents, robust learning under label noise, and AI for healthcare.",
     scholar: "Google Scholar",
+    github: "GitHub",
     publicationsTitle: "Publications",
-    thoughtsTitle: "Thoughts",
-    thoughtsEmpty: "Notes and essays will be added here.",
-    pageDescription: "Yuxuan Fu is an AI researcher working on agents and reinforcement learning.",
+    projectTitle: "Projects",
+    projectDescription:
+      "A native clothesline for pages, files, app windows, and the things you want to return to.",
+    projectMeta: "Local-first · Free and open source · macOS 14+ · Windows 10/11",
+    projectView: "View project",
+    projectRelease: "Latest release",
+    projectImageAlt: "Hang Later desktop app with tasks hanging from a clothesline",
+    projectImageLinkLabel: "View the Hang Later project on GitHub",
+    pageDescription: "Yuxuan Fu is an AI researcher and independent developer based in Shanghai.",
     navigationLabel: "Primary navigation",
     languageLabel: "Language selection",
     homeLabel: "Yuxuan Fu — About",
@@ -23,15 +30,21 @@ const translations = {
     skip: "跳至正文",
     navHome: "关于",
     navPublications: "发表成果",
-    navThoughts: "随笔",
-    bioOne: "我是一名常驻上海的人工智能研究者。",
+    navProject: "项目",
+    bioOne: "我是一名常驻上海的人工智能研究者和独立开发者。",
     bioTwo: "我的研究方向包括智能体与强化学习。",
     bioThree: "我近期的工作聚焦于主动式智能体、标签噪声下的鲁棒学习，以及医疗人工智能。",
     scholar: "谷歌学术",
+    github: "GitHub",
     publicationsTitle: "发表成果",
-    thoughtsTitle: "随笔",
-    thoughtsEmpty: "这里将陆续更新笔记与文章。",
-    pageDescription: "Yuxuan Fu 的个人主页，研究方向包括智能体与强化学习。",
+    projectTitle: "项目",
+    projectDescription: "把网页、文件、App 窗口和稍后想做的事，先挂在桌面的一根晾衣绳上。",
+    projectMeta: "本地优先 · 免费开源 · macOS 14+ · Windows 10/11",
+    projectView: "了解项目",
+    projectRelease: "下载最新版",
+    projectImageAlt: "Hang Later 桌面应用，任务以纸片形式挂在晾衣绳上",
+    projectImageLinkLabel: "在 GitHub 上查看 Hang Later 项目",
+    pageDescription: "Yuxuan Fu 是一名常驻上海的人工智能研究者和独立开发者。",
     navigationLabel: "主导航",
     languageLabel: "语言选择",
     homeLabel: "Yuxuan Fu — 关于",
@@ -48,6 +61,8 @@ const languageSwitch = document.querySelector(".language-switch");
 const siteName = document.querySelector(".site-name");
 const profile = document.querySelector(".profile");
 const portrait = document.querySelector(".portrait");
+const projectImage = document.querySelector(".project-image");
+const projectImageLink = document.querySelector(".project-media a");
 const navLinks = document.querySelectorAll(".nav-link");
 
 function setActiveNav(sectionId) {
@@ -71,6 +86,9 @@ function setLanguage(language) {
   siteName.setAttribute("aria-label", copy.homeLabel);
   profile.setAttribute("aria-label", copy.aboutLabel);
   portrait.setAttribute("alt", copy.portraitAlt);
+  projectImage.setAttribute("src", `assets/hang-later-${language}.png`);
+  projectImage.setAttribute("alt", copy.projectImageAlt);
+  projectImageLink.setAttribute("aria-label", copy.projectImageLinkLabel);
 
   languageButtons.forEach((button) => {
     const isActive = button.dataset.lang === language;

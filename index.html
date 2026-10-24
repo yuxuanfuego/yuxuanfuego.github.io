@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Yuxuan Fu is an AI researcher working on agents and reinforcement learning."
+      content="Yuxuan Fu is an AI researcher and independent developer based in Shanghai."
     />
     <meta name="theme-color" content="#f7f7f7" />
     <title>Yuxuan Fu</title>
@@ -17,8 +17,8 @@
     />
     <link rel="icon" type="image/jpeg" href="assets/yuxuan-fu.jpg?v=2" />
     <link rel="apple-touch-icon" href="assets/yuxuan-fu.jpg?v=2" />
-    <link rel="stylesheet" href="style.css" />
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=2" />
+    <script src="script.js?v=2" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -30,7 +30,7 @@
         <nav class="site-nav" aria-label="Primary navigation">
           <a class="nav-link is-active" href="#home" data-section="home" data-i18n="navHome">About</a>
           <a class="nav-link" href="#publications" data-section="publications" data-i18n="navPublications">Publications</a>
-          <a class="nav-link" href="#thoughts" data-section="thoughts" data-i18n="navThoughts">Thoughts</a>
+          <a class="nav-link" href="#project" data-section="project" data-i18n="navProject">Projects</a>
         </nav>
 
         <div class="language-switch" role="group" aria-label="Language selection">
@@ -71,6 +71,12 @@
               rel="noreferrer"
               data-i18n="scholar"
             >Google Scholar</a>
+            <a
+              href="https://github.com/yuxuanfuture"
+              target="_blank"
+              rel="noreferrer"
+              data-i18n="github"
+            >GitHub</a>
           </p>
         </div>
       </section>
@@ -123,10 +129,53 @@
         </div>
       </section>
 
-      <section class="content-section section-grid" id="thoughts" aria-labelledby="thoughts-title">
+      <section class="content-section section-grid" id="project" aria-labelledby="project-title">
         <div class="section-content">
-          <h2 id="thoughts-title" data-i18n="thoughtsTitle">Thoughts</h2>
-          <p class="empty-copy" data-i18n="thoughtsEmpty">Notes and essays will be added here.</p>
+          <h2 id="project-title" data-i18n="projectTitle">Projects</h2>
+
+          <article class="project-item">
+            <div class="project-heading">
+              <h3>Hang Later</h3>
+              <time datetime="2026">2026</time>
+            </div>
+            <p class="project-description" data-i18n="projectDescription">
+              A native clothesline for pages, files, app windows, and the things you want to return to.
+            </p>
+            <p class="project-meta" data-i18n="projectMeta">
+              Local-first · Free and open source · macOS 14+ · Windows 10/11
+            </p>
+            <p class="project-links">
+              <a
+                href="https://github.com/yuxuanfuture/hang-later"
+                target="_blank"
+                rel="noreferrer"
+                data-i18n="projectView"
+              >View project</a>
+              <a
+                href="https://github.com/yuxuanfuture/hang-later/releases/latest"
+                target="_blank"
+                rel="noreferrer"
+                data-i18n="projectRelease"
+              >Latest release</a>
+            </p>
+
+            <figure class="project-media">
+              <a
+                href="https://github.com/yuxuanfuture/hang-later"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="View the Hang Later project on GitHub"
+              >
+                <img
+                  class="project-image"
+                  src="assets/hang-later-en.png"
+                  alt="Hang Later desktop app with tasks hanging from a clothesline"
+                  width="1100"
+                  height="720"
+                />
+              </a>
+            </figure>
+          </article>
         </div>
       </section>
     </main>
