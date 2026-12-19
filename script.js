@@ -12,6 +12,14 @@ const translations = {
     github: "GitHub",
     publicationsTitle: "Publications",
     projectTitle: "Projects",
+    formalRefutationsDescription:
+      "Dual-track Lean 4 formal paper verification, counterexample falsification, and kernel compliance auditing.",
+    formalRefutationsMeta:
+      "Pure Lean 4 + Mathlib · Open source (Apache-2.0) · Supported by MiniMax Fellow",
+    formalRefutationsPapers: "Papers & counterexamples",
+    formalRefutationsImageAlt:
+      "formal-refutations dual-track Lean 4 verification and counterexample architecture",
+    formalRefutationsImageLinkLabel: "View the formal-refutations project on GitHub",
     projectDescription:
       "A native clothesline for pages, files, app windows, and the things you want to return to.",
     projectMeta: "Local-first · Free and open source · macOS 14+ · Windows 10/11",
@@ -38,6 +46,12 @@ const translations = {
     github: "GitHub",
     publicationsTitle: "发表成果",
     projectTitle: "项目",
+    formalRefutationsDescription:
+      "基于 Lean 4 的双轨数学论文形式化验证、反例证伪与内核级合规审计引擎。",
+    formalRefutationsMeta: "纯 Lean 4 + Mathlib · Apache-2.0 开源 · MiniMax Fellow 支持",
+    formalRefutationsPapers: "论文与反例库",
+    formalRefutationsImageAlt: "formal-refutations 双轨 Lean 4 形式化验证与反例探索架构图",
+    formalRefutationsImageLinkLabel: "在 GitHub 上查看 formal-refutations 项目",
     projectDescription: "把网页、文件、App 窗口和稍后想做的事，先挂在桌面的一根晾衣绳上。",
     projectMeta: "本地优先 · 免费开源 · macOS 14+ · Windows 10/11",
     projectView: "了解项目",
@@ -61,8 +75,10 @@ const languageSwitch = document.querySelector(".language-switch");
 const siteName = document.querySelector(".site-name");
 const profile = document.querySelector(".profile");
 const portrait = document.querySelector(".portrait");
-const projectImage = document.querySelector(".project-image");
-const projectImageLink = document.querySelector(".project-media a");
+const formalRefutationsImage = document.querySelector('[data-project-image="formal-refutations"]');
+const formalRefutationsLink = document.querySelector('[data-project-link="formal-refutations"]');
+const hangLaterImage = document.querySelector('[data-project-image="hang-later"]');
+const hangLaterLink = document.querySelector('[data-project-link="hang-later"]');
 const navLinks = document.querySelectorAll(".nav-link");
 
 function setActiveNav(sectionId) {
@@ -86,9 +102,11 @@ function setLanguage(language) {
   siteName.setAttribute("aria-label", copy.homeLabel);
   profile.setAttribute("aria-label", copy.aboutLabel);
   portrait.setAttribute("alt", copy.portraitAlt);
-  projectImage.setAttribute("src", `assets/hang-later-${language}.png`);
-  projectImage.setAttribute("alt", copy.projectImageAlt);
-  projectImageLink.setAttribute("aria-label", copy.projectImageLinkLabel);
+  formalRefutationsImage.setAttribute("alt", copy.formalRefutationsImageAlt);
+  formalRefutationsLink.setAttribute("aria-label", copy.formalRefutationsImageLinkLabel);
+  hangLaterImage.setAttribute("src", `assets/hang-later-${language}.png`);
+  hangLaterImage.setAttribute("alt", copy.projectImageAlt);
+  hangLaterLink.setAttribute("aria-label", copy.projectImageLinkLabel);
 
   languageButtons.forEach((button) => {
     const isActive = button.dataset.lang === language;

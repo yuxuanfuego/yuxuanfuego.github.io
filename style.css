@@ -296,6 +296,10 @@ h2 {
   border-top: 1px solid var(--rule);
 }
 
+.project-item + .project-item {
+  margin-top: clamp(2.5rem, 3.5vw, 3.5rem);
+}
+
 .project-heading {
   display: flex;
   align-items: baseline;
@@ -460,6 +464,10 @@ h2 {
 
   .project-item {
     padding-top: 1rem;
+  }
+
+  .project-item + .project-item {
+    margin-top: 2.2rem;
   }
 
   .project-media {
