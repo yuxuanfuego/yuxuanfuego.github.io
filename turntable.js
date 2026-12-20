@@ -981,6 +981,26 @@ const VINYL_COLLECTION = [
           "https://music.apple.com/album/automatic-remastered-2014/1440763349?i=1440763351",
       },
       {
+        title: "Movin’ on without you",
+        labelCover: "assets/first-love-cover.jpg",
+        youtubeIds: ["9qU-JVtvXKw", "aFHpC3n4Qts"],
+        durationHint: 285,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fb/c4/b3/fbc4b383-f2b8-0d57-400b-bf456bdb5aa0/mzaf_7412880680374671402.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/movin-on-without-you-remastered-2014/1440763349?i=1440763354",
+      },
+      {
+        title: "In My Room",
+        labelCover: "assets/first-love-cover.jpg",
+        youtubeIds: ["S7x4NP2kWOo", "rm_UyhHuNqg"],
+        durationHint: 260,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b2/7e/70/b27e7046-97ca-a6ac-6bb3-61f4dacab0d3/mzaf_1663723554248989350.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/in-my-room-remastered-2014/1440763349?i=1440763356",
+      },
+      {
         title: "First Love",
         labelCover: "assets/first-love-cover.jpg",
         youtubeIds: ["iBUV7dxGhno", "o1sUaVJUeB0"],
@@ -991,6 +1011,16 @@ const VINYL_COLLECTION = [
           "https://music.apple.com/album/first-love-remastered-2014/1440763349?i=1440763358",
       },
       {
+        title: "甘いワナ ～Paint It, Black",
+        labelCover: "assets/first-love-cover.jpg",
+        youtubeIds: ["miAomPowZ70", "0NZJqMxgpYU"],
+        durationHint: 303,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d3/b2/84/d3b284a1-c4aa-c354-81ba-151acc26916f/mzaf_9627306690055953256.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/%E7%94%98%E3%81%84%E3%83%AF%E3%83%8A-paint-it-black-remastered-2014/1440763349?i=1440763359",
+      },
+      {
         title: "time will tell",
         labelCover: "assets/automatic-cover.jpg",
         youtubeIds: ["Xm5cxq23mQk"],
@@ -999,6 +1029,56 @@ const VINYL_COLLECTION = [
           "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4c/57/1c/4c571c0b-0a58-d442-1dd3-fddbb4639584/mzaf_13279449789311515342.plus.aac.p.m4a",
         appleMusicUrl:
           "https://music.apple.com/album/time-will-tell-remastered-2014/1440763349?i=1440763601",
+      },
+      {
+        title: "Never Let Go",
+        labelCover: "assets/first-love-cover.jpg",
+        youtubeIds: ["5wr2PI4Uefo", "XZYb610qDbo"],
+        durationHint: 240,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/71/5c/4e/715c4ed2-12f2-ecf9-8dba-1ba9bb941c1f/mzaf_540358716126863212.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/never-let-go-remastered-2014/1440763349?i=1440763603",
+      },
+      {
+        title: "B & C",
+        labelCover: "assets/first-love-cover.jpg",
+        youtubeIds: ["sZNuAZr05ms", "-pVO59-sN4k"],
+        durationHint: 265,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9e/ed/4e/9eed4e8d-0cc5-5831-b6cc-6fbf9040c463/mzaf_10470435425085005883.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/b-c-remastered-2014/1440763349?i=1440763606",
+      },
+      {
+        title: "Another Chance",
+        labelCover: "assets/first-love-cover.jpg",
+        youtubeIds: ["sX9R2b6SJoQ", "y6I1MWfLlF4"],
+        durationHint: 325,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/42/f5/09/42f50919-9d8a-902c-26e4-0e8987b90519/mzaf_16537024420342649783.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/another-chance-remastered-2014/1440763349?i=1440763608",
+      },
+      {
+        title: "Interlude",
+        labelCover: "assets/first-love-cover.jpg",
+        youtubeIds: ["rHnhSqhFesI"],
+        durationHint: 20,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ad/16/a7/ad16a73a-fbe0-be50-54ed-916dceb3c7d1/mzaf_4115757668967620597.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/interlude-remastered-2014/1440763349?i=1440763612",
+      },
+      {
+        title: "Give Me A Reason",
+        labelCover: "assets/first-love-cover.jpg",
+        youtubeIds: ["ayR0q13JEcY", "ZqNwAgApzrc"],
+        durationHint: 390,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b1/1f/d7/b11fd7fa-208b-b468-a8ef-4190d3c5d1d4/mzaf_13463969354713794490.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/give-me-a-reason-remastered-2014/1440763349?i=1440763616",
       },
     ],
   },
@@ -1041,7 +1121,18 @@ const VINYL_COLLECTION = [
           "https://music.apple.com/jp/album/sunday/720376672?i=720376741",
       },
       {
+        title: "No,no,no.",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["Gc0mkPld5ng", "fQfzn_e7ISQ"],
+        durationHint: 341,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/83/fd/64/83fd6442-7051-8a82-0316-3276ea13262d/mzaf_15478586583253194421.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/no-no-no/720376672?i=720376742",
+      },
+      {
         title: "まどろみ",
+        titleZh: "まどろみ（小睡）",
         labelCover: "assets/quiet-emotion-cover.jpg",
         youtubeIds: ["hqd6uZTsTqc", "ypavmefc4T4"],
         durationHint: 254,
@@ -1049,6 +1140,56 @@ const VINYL_COLLECTION = [
           "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a2/1b/11/a21b110b-b958-e338-23a1-cdd48a6f7af3/mzaf_12250609564536157702.plus.aac.p.m4a",
         appleMusicUrl:
           "https://music.apple.com/jp/album/%E3%81%BE%E3%81%A9%E3%82%8D%E3%81%BF/720376672?i=720376743",
+      },
+      {
+        title: "愛はどうして",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["9XTRI0ro9TA", "qPL1RS41usI"],
+        durationHint: 297,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/54/a5/c1/54a5c159-2df9-d243-867e-4cdfb58d5031/mzaf_493324143274801855.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/%E6%84%9B%E3%81%AF%E3%81%A9%E3%81%86%E3%81%97%E3%81%A6/720376672?i=720376745",
+      },
+      {
+        title: "My Flame",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["TDhnWCw4zb0", "UD2F0cgy7gs"],
+        durationHint: 206,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fe/3b/b1/fe3bb14b-324a-2d0c-592d-eafbdd131539/mzaf_5946303871633330645.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/my-flame/720376672?i=720376747",
+      },
+      {
+        title: "So High So High",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["Yr7gEco4P7Q", "RUjbQsXYFC4"],
+        durationHint: 311,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/76/c8/28/76c828d0-40fb-9743-7e15-7b97dc17105f/mzaf_2763624362418152851.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/so-high-so-high/720376672?i=720376750",
+      },
+      {
+        title: "かげろう",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["fz7VYySIFyU", "pKBDbJqwVLo"],
+        durationHint: 255,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/77/db/f1/77dbf114-80e4-401b-0a26-31f470dcf8c0/mzaf_11062634605881144768.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/%E3%81%8B%E3%81%92%E3%82%8D%E3%81%86/720376672?i=720376755",
+      },
+      {
+        title: "Tell me oh mama (Remix)",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["5JDvVrfrrrA", "sMWazFOsyLI"],
+        durationHint: 239,
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/75/40/d1/7540d140-9a1b-3a1e-99f6-588d41c9d22a/mzaf_11600167442627566428.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/tell-me-oh-mama-remix/720376672?i=720376760",
       },
     ],
   },
@@ -1604,16 +1745,30 @@ function initTurntable() {
     });
   });
 
+  function getTrackDisplayTitle(track, lang) {
+    return lang === "zh" && track.titleZh ? track.titleZh : track.title;
+  }
+
   function renderTracklist() {
     if (!tracklistEl) return;
+    const lang = document.documentElement.lang === "zh" ? "zh" : "en";
     const album = getActiveAlbum();
     tracklistEl.innerHTML = "";
     album.tracks.forEach((track, idx) => {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "turntable-track-chip" + (idx === state.trackIndex ? " is-current" : "");
-      chip.textContent = `${String(idx + 1).padStart(2, "0")} ${track.title}`;
       chip.setAttribute("aria-pressed", String(idx === state.trackIndex));
+      const num = String(idx + 1).padStart(2, "0");
+      const title = getTrackDisplayTitle(track, lang);
+      const dur = formatTrackTime(track.durationHint || 0);
+      chip.innerHTML = `
+        <span class="turntable-track-chip-main">
+          <span class="turntable-track-num">${num}</span>
+          <span class="turntable-track-name">${title}</span>
+        </span>
+        <span class="turntable-track-dur">${dur}</span>
+      `;
       chip.addEventListener("click", () => selectAlbumAndTrack(state.albumIndex, idx, true));
       tracklistEl.appendChild(chip);
     });
@@ -1723,7 +1878,7 @@ function initTurntable() {
       hintText.textContent = copy.hint;
     }
     if (trackTitleEl) {
-      trackTitleEl.textContent = track.title;
+      trackTitleEl.textContent = getTrackDisplayTitle(track, lang);
     }
     if (trackArtistEl) {
       trackArtistEl.textContent = artistName;
