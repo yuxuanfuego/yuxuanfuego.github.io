@@ -419,6 +419,36 @@ h2 {
   cursor: pointer;
 }
 
+.turntable-stage.is-lid-hover {
+  cursor: ns-resize;
+}
+
+.turntable-stage.is-lid-dragging {
+  cursor: grabbing;
+}
+
+.turntable-angle-pill {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.2rem 0.56rem;
+  border: 1px solid rgba(59, 51, 44, 0.24);
+  background: rgba(247, 247, 247, 0.92);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+  z-index: 4;
+}
+
+.turntable-stage.is-lid-dragging .turntable-angle-pill {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .turntable-stage.is-drop-ready {
   background: radial-gradient(circle at 46% 52%, rgba(184, 118, 52, 0.08) 0%, transparent 62%);
 }

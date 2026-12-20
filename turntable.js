@@ -16,7 +16,11 @@ const BEOGRAM_COLORS = {
   ledRed: "#e63a24",
 };
 
-const LID_OPEN_ANGLE = THREE.MathUtils.degToRad(39);
+const LID_INITIAL_ANGLE = THREE.MathUtils.degToRad(39);
+const LID_DEFAULT_OPEN_ANGLE = THREE.MathUtils.degToRad(45);
+const LID_LOAD_ANGLE = THREE.MathUtils.degToRad(56);
+const LID_MAX_ANGLE = THREE.MathUtils.degToRad(75);
+const LID_SNAP_CLOSED_ANGLE = THREE.MathUtils.degToRad(4);
 const ARM_PARK_X = 0.78;
 const ARM_ENGAGE_X = 0.40;
 const ARM_PLAY_START_X = 0.32;
@@ -895,10 +899,10 @@ function buildBeogram4000c(textures) {
   armHitMesh.userData.interactive = "tonearm";
   carriageGroup.add(armHitMesh);
 
-  // 7. Hinged Smoked Translucent Brown-Charcoal Acrylic Dust Cover
+  // 7. Hinged Smoked Translucent Brown-Charcoal Acrylic Dust Cover (authentic 0°–75° Beogram 4000c friction hinge)
   const lidPivot = new THREE.Group();
   lidPivot.position.set(0, 0.56, -1.75);
-  lidPivot.rotation.x = -LID_OPEN_ANGLE;
+  lidPivot.rotation.x = -LID_INITIAL_ANGLE;
   root.add(lidPivot);
 
   const smokedAcrylicMat = new THREE.MeshPhysicalMaterial({
@@ -940,11 +944,13 @@ function buildBeogram4000c(textures) {
     { size: [lidW - acrylicT * 2, lidH * 0.65, acrylicT], pos: [0, lidH * 0.675, acrylicT / 2] },
   ];
 
+  const lidMeshes = [];
   for (const part of lidParts) {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(...part.size), smokedAcrylicMat);
     panel.position.set(...part.pos);
     panel.userData.interactive = "lid";
     lidPivot.add(panel);
+    lidMeshes.push(panel);
   }
 
   // Crisp polished bevel edge highlights along the smoked cover frame (like real thick acrylic)
@@ -980,8 +986,11 @@ function buildBeogram4000c(textures) {
     sensorGlow,
     gaugeLedMat,
     gaugeFaceMat,
+    acrylicEdgeMat,
     dropRingMat,
     armHitMesh,
+    rightControlDeck,
+    lidMeshes,
     interactiveMeshes: [armHitMesh, rightControlDeck],
   };
 }
@@ -1267,7 +1276,7 @@ const TURNTABLE_COPY = {
     pause: "Pause",
     vinylOn: "Vinyl: On",
     vinylOff: "Vinyl: Off",
-    lidOpen: "Lid: Open",
+    lidOpenPrefix: "Lid: ",
     lidClosed: "Lid: Closed",
     audioOn: "Audio: On",
     audioMuted: "Audio: Muted",
@@ -1299,7 +1308,7 @@ const TURNTABLE_COPY = {
     pause: "暂停",
     vinylOn: "黑胶：已放",
     vinylOff: "黑胶：裸盘",
-    lidOpen: "防尘盖：开",
+    lidOpenPrefix: "防尘盖：",
     lidClosed: "防尘盖：关",
     audioOn: "声音：开",
     audioMuted: "声音：静音",
@@ -1381,6 +1390,11 @@ function initTurntable() {
   dropPillEl.setAttribute("aria-hidden", "true");
   stage.appendChild(dropPillEl);
 
+  const anglePillEl = document.createElement("div");
+  anglePillEl.className = "turntable-angle-pill";
+  anglePillEl.setAttribute("aria-hidden", "true");
+  stage.appendChild(anglePillEl);
+
   const scene = new THREE.Scene();
   scene.environment = createStudioEnvironment(renderer);
 
@@ -1405,14 +1419,19 @@ function initTurntable() {
     lastY: 0,
   };
 
-  function applyOrbitCamera() {
+  function applyOrbitCamera(currentLidAngle = LID_INITIAL_ANGLE) {
     const sinPhi = Math.sin(orbit.phi);
+    // Gently accommodate wider lid angles (39°–75°) so the upright smoked acrylic cover stays 100% uncropped
+    const extraOpen = Math.max(0, currentLidAngle - LID_INITIAL_ANGLE);
+    const openRatio = extraOpen / Math.max(0.01, LID_MAX_ANGLE - LID_INITIAL_ANGLE);
+    const dynamicRadius = defaultSpherical.radius * (1 + openRatio * 0.28);
+    const dynamicTargetY = defaultTarget.y + openRatio * 0.56;
     camera.position.set(
-      defaultTarget.x + defaultSpherical.radius * sinPhi * Math.sin(orbit.theta),
-      defaultTarget.y + defaultSpherical.radius * Math.cos(orbit.phi),
-      defaultTarget.z + defaultSpherical.radius * sinPhi * Math.cos(orbit.theta)
+      defaultTarget.x + dynamicRadius * sinPhi * Math.sin(orbit.theta),
+      dynamicTargetY + dynamicRadius * Math.cos(orbit.phi),
+      defaultTarget.z + dynamicRadius * sinPhi * Math.cos(orbit.theta)
     );
-    camera.lookAt(defaultTarget);
+    camera.lookAt(defaultTarget.x, dynamicTargetY, defaultTarget.z);
   }
   applyOrbitCamera();
 
@@ -1491,6 +1510,9 @@ function initTurntable() {
     playing: false,
     hasVinyl: false,
     lidOpen: true,
+    lidTargetAngle: LID_INITIAL_ANGLE,
+    lidHovered: false,
+    draggingLid: false,
     shelfOpen: true,
     muted: false,
     draggingArm: false,
@@ -1509,7 +1531,7 @@ function initTurntable() {
     armX: ARM_PARK_X,
     armPitch: 0,
     playTrackProgress: 0,
-    lidAngle: LID_OPEN_ANGLE,
+    lidAngle: LID_INITIAL_ANGLE,
     vinylDrop: 0,
     visible: true,
   };
@@ -1935,9 +1957,11 @@ function initTurntable() {
       btnVinyl.classList.toggle("is-active", state.hasVinyl);
     }
     if (btnLid) {
-      btnLid.textContent = state.lidOpen ? copy.lidOpen : copy.lidClosed;
-      btnLid.setAttribute("aria-pressed", String(state.lidOpen));
+      const deg = Math.round(THREE.MathUtils.radToDeg(state.lidTargetAngle));
+      btnLid.textContent = deg > 0 ? `${copy.lidOpenPrefix}${deg}°` : copy.lidClosed;
+      btnLid.setAttribute("aria-pressed", String(deg > 0));
     }
+    anglePillEl.textContent = `${Math.round(THREE.MathUtils.radToDeg(state.lidTargetAngle))}°`;
     if (btnMute) {
       btnMute.textContent = state.muted ? copy.audioMuted : copy.audioOn;
       btnMute.setAttribute("aria-pressed", String(state.muted));
@@ -2105,7 +2129,10 @@ function initTurntable() {
     state.trackIndex = 0;
     state.playing = false;
     state.hasVinyl = true;
-    state.lidOpen = true;
+    if (state.lidTargetAngle < LID_DEFAULT_OPEN_ANGLE) {
+      state.lidTargetAngle = LID_LOAD_ANGLE;
+      state.lidOpen = true;
+    }
     state.ytAttemptIdx = 0;
     state.currentTime = 0;
     state.playTrackProgress = 0;
@@ -2181,7 +2208,8 @@ function initTurntable() {
         }
         startedDrag = true;
         state.draggingVinyl = true;
-        if (!state.lidOpen) {
+        if (state.lidTargetAngle < LID_DEFAULT_OPEN_ANGLE) {
+          state.lidTargetAngle = LID_LOAD_ANGLE;
           state.lidOpen = true;
           updateLabels();
         }
@@ -2266,9 +2294,26 @@ function initTurntable() {
     updateLabels();
   }
 
+  function setLidTargetAngle(rad) {
+    const clamped = THREE.MathUtils.clamp(rad, 0, LID_MAX_ANGLE);
+    state.lidTargetAngle = clamped;
+    state.lidOpen = clamped > LID_SNAP_CLOSED_ANGLE;
+    const lang = document.documentElement.lang === "zh" ? "zh" : "en";
+    const copy = TURNTABLE_COPY[lang];
+    const deg = Math.round(THREE.MathUtils.radToDeg(clamped));
+    if (btnLid) {
+      btnLid.textContent = deg > 0 ? `${copy.lidOpenPrefix}${deg}°` : copy.lidClosed;
+      btnLid.setAttribute("aria-pressed", String(deg > 0));
+    }
+    anglePillEl.textContent = `${deg}°`;
+  }
+
   function toggleLid() {
-    state.lidOpen = !state.lidOpen;
-    updateLabels();
+    if (state.lidTargetAngle > LID_SNAP_CLOSED_ANGLE) {
+      setLidTargetAngle(0);
+    } else {
+      setLidTargetAngle(LID_DEFAULT_OPEN_ANGLE);
+    }
   }
 
   function toggleMute() {
@@ -2374,14 +2419,16 @@ function initTurntable() {
   applyVinylArtwork();
   syncAudioSource(true);
 
-  // Smooth custom spherical drag orbit + manual 3D tangential tonearm dragging + click-on-deck raycasting
+  // Smooth custom spherical drag orbit + manual 3D tonearm drag + interactive smoked lid click/drag + click-on-deck
   const raycaster = new THREE.Raycaster();
   const pointerDownPos = new THREE.Vector2();
   const armDragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.62);
   const armPlaneHit = new THREE.Vector3();
-  let canvasDragMode = null; // "arm" | "orbit" | null
+  let canvasDragMode = null; // "arm" | "lid" | "orbit" | null
   let activePointerId = null;
   let armGrabOffsetX = 0;
+  let lidDragStartY = 0;
+  let lidDragStartAngle = LID_INITIAL_ANGLE;
 
   function getPointerNdc(event) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -2391,14 +2438,30 @@ function initTurntable() {
     );
   }
 
+  function pickInteractiveTarget(event) {
+    raycaster.setFromCamera(getPointerNdc(event), camera);
+    // When lid is closed, clicking/dragging anywhere on the cover operates the lid first
+    if (state.lidAngle < LID_SNAP_CLOSED_ANGLE) {
+      const lidHits = raycaster.intersectObjects(beogram.lidMeshes, false);
+      return lidHits.length > 0 ? "lid" : null;
+    }
+    // When lid is open, prioritize tonearm & control deck first, then the smoked acrylic cover
+    const deckHits = raycaster.intersectObjects(beogram.interactiveMeshes, false);
+    if (deckHits.length > 0) {
+      return deckHits[0].object.userData.interactive ?? null;
+    }
+    const lidHits = raycaster.intersectObjects(beogram.lidMeshes, false);
+    return lidHits.length > 0 ? "lid" : null;
+  }
+
   function updateCanvasHoverCursor(event) {
     if (canvasDragMode || state.draggingVinyl) return;
-    raycaster.setFromCamera(getPointerNdc(event), camera);
-    const hits = raycaster.intersectObjects(beogram.interactiveMeshes, false);
-    const topTarget = hits[0]?.object.userData.interactive ?? null;
+    const topTarget = pickInteractiveTarget(event);
     state.armHovered = topTarget === "tonearm";
+    state.lidHovered = topTarget === "lid";
     stage.classList.toggle("is-arm-hover", topTarget === "tonearm");
     stage.classList.toggle("is-deck-hover", topTarget === "control-deck");
+    stage.classList.toggle("is-lid-hover", topTarget === "lid");
   }
 
   renderer.domElement.addEventListener("pointerdown", (event) => {
@@ -2406,20 +2469,30 @@ function initTurntable() {
     pointerDownPos.set(event.clientX, event.clientY);
     activePointerId = event.pointerId;
 
-    raycaster.setFromCamera(getPointerNdc(event), camera);
-    const hits = raycaster.intersectObjects(beogram.interactiveMeshes, false);
-    const hitKind = hits[0]?.object.userData.interactive ?? null;
+    const hitKind = pickInteractiveTarget(event);
 
     if (hitKind === "tonearm") {
       canvasDragMode = "arm";
       state.draggingArm = true;
       stage.classList.add("is-arm-dragging");
-      stage.classList.remove("is-arm-hover", "is-deck-hover");
+      stage.classList.remove("is-arm-hover", "is-deck-hover", "is-lid-hover");
       if (raycaster.ray.intersectPlane(armDragPlane, armPlaneHit)) {
         armGrabOffsetX = state.armX - armPlaneHit.x;
       } else {
         armGrabOffsetX = 0;
       }
+      renderer.domElement.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      return;
+    }
+
+    if (hitKind === "lid") {
+      canvasDragMode = "lid";
+      state.draggingLid = true;
+      lidDragStartY = event.clientY;
+      lidDragStartAngle = state.lidTargetAngle;
+      stage.classList.add("is-lid-dragging");
+      stage.classList.remove("is-arm-hover", "is-deck-hover", "is-lid-hover");
       renderer.domElement.setPointerCapture(event.pointerId);
       event.preventDefault();
       return;
@@ -2440,6 +2513,13 @@ function initTurntable() {
       return;
     }
     if (event.pointerId !== activePointerId) return;
+
+    if (canvasDragMode === "lid") {
+      const dy = event.clientY - lidDragStartY;
+      const nextAngle = lidDragStartAngle - dy * (LID_MAX_ANGLE / 210);
+      setLidTargetAngle(nextAngle);
+      return;
+    }
 
     if (canvasDragMode === "arm") {
       raycaster.setFromCamera(getPointerNdc(event), camera);
@@ -2483,7 +2563,8 @@ function initTurntable() {
 
   renderer.domElement.addEventListener("pointerleave", () => {
     state.armHovered = false;
-    stage.classList.remove("is-arm-hover", "is-deck-hover");
+    state.lidHovered = false;
+    stage.classList.remove("is-arm-hover", "is-deck-hover", "is-lid-hover");
   });
 
   function endDrag(event) {
@@ -2493,9 +2574,22 @@ function initTurntable() {
     activePointerId = null;
     orbit.dragging = false;
     orbit.pointerId = null;
-    stage.classList.remove("is-orbiting", "is-arm-dragging");
+    stage.classList.remove("is-orbiting", "is-arm-dragging", "is-lid-dragging");
     if (renderer.domElement.hasPointerCapture(event.pointerId)) {
       renderer.domElement.releasePointerCapture(event.pointerId);
+    }
+
+    if (mode === "lid") {
+      state.draggingLid = false;
+      const moved = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
+      if (moved <= 6) {
+        // Click on closed lid opens to 45°; click on open lid closes smoothly to 0°
+        toggleLid();
+      } else if (state.lidTargetAngle < LID_SNAP_CLOSED_ANGLE) {
+        // Soft magnetic close near 0°
+        setLidTargetAngle(0);
+      }
+      return;
     }
 
     if (mode === "arm") {
@@ -2542,9 +2636,7 @@ function initTurntable() {
 
     const moved = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
     if (moved > 6) return;
-    raycaster.setFromCamera(getPointerNdc(event), camera);
-    const hits = raycaster.intersectObjects(beogram.interactiveMeshes, false);
-    if (hits.length > 0 && hits[0].object.userData.interactive === "control-deck") {
+    if (pickInteractiveTarget(event) === "control-deck") {
       togglePlay();
     }
   }
@@ -2563,7 +2655,7 @@ function initTurntable() {
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    applyOrbitCamera();
+    applyOrbitCamera(state.lidAngle);
   }
   resize();
 
@@ -2661,15 +2753,18 @@ function initTurntable() {
     beogram.gaugeLedMat.emissiveIntensity += ((state.playing ? 2.0 : 0.35) - beogram.gaugeLedMat.emissiveIntensity) * ease;
     beogram.gaugeFaceMat.emissiveIntensity += ((state.playing ? 0.62 : 0.22) - beogram.gaugeFaceMat.emissiveIntensity) * ease;
 
-    // 5. Smoked translucent acrylic dust cover hinge animation
-    const targetLidAngle = state.lidOpen ? LID_OPEN_ANGLE : 0;
-    state.lidAngle += (targetLidAngle - state.lidAngle) * (1 - Math.exp(-5.5 * dt));
+    // 5. Smoked translucent acrylic dust cover friction hinge (0°–75° continuous) + bevel hover feedback
+    const lidEase = state.draggingLid ? 1 - Math.exp(-22 * dt) : 1 - Math.exp(-5.8 * dt);
+    state.lidAngle += (state.lidTargetAngle - state.lidAngle) * lidEase;
     beogram.lidPivot.rotation.x = -state.lidAngle;
 
-    // 6. Smooth damped spherical camera orbit
+    const targetEdgeOpacity = state.draggingLid ? 1.0 : state.lidHovered ? 0.96 : 0.86;
+    beogram.acrylicEdgeMat.opacity += (targetEdgeOpacity - beogram.acrylicEdgeMat.opacity) * ease;
+
+    // 6. Smooth damped spherical camera orbit (dynamically frames wider lid opening angles cleanly)
     orbit.theta += (orbit.targetTheta - orbit.theta) * (1 - Math.exp(-8.5 * dt));
     orbit.phi += (orbit.targetPhi - orbit.phi) * (1 - Math.exp(-8.5 * dt));
-    applyOrbitCamera();
+    applyOrbitCamera(state.lidAngle);
 
     renderer.render(scene, camera);
   }
