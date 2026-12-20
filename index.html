@@ -17,8 +17,9 @@
     />
     <link rel="icon" type="image/jpeg" href="assets/yuxuan-fu.jpg?v=2" />
     <link rel="apple-touch-icon" href="assets/yuxuan-fu.jpg?v=2" />
-    <link rel="stylesheet" href="style.css?v=3" />
-    <script src="script.js?v=3" defer></script>
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script src="script.js?v=4" defer></script>
+    <script type="module" src="turntable.js?v=2"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -31,6 +32,7 @@
           <a class="nav-link is-active" href="#home" data-section="home" data-i18n="navHome">About</a>
           <a class="nav-link" href="#publications" data-section="publications" data-i18n="navPublications">Publications</a>
           <a class="nav-link" href="#project" data-section="project" data-i18n="navProject">Projects</a>
+          <a class="nav-link" href="#turntable" data-section="turntable" data-i18n="navTurntable">Turntable</a>
         </nav>
 
         <div class="language-switch" role="group" aria-label="Language selection">
@@ -224,6 +226,36 @@
               </a>
             </figure>
           </article>
+        </div>
+      </section>
+
+      <section class="content-section section-grid" id="turntable" aria-labelledby="turntable-title">
+        <div class="section-content">
+          <div class="turntable-header">
+            <h2 id="turntable-title" data-i18n="turntableTitle">Turntable</h2>
+            <p class="turntable-caption" data-i18n="turntableCaption">
+              Beogram 4000c · Tangential Tracking · Walnut &amp; Champagne Aluminum
+            </p>
+          </div>
+
+          <div class="turntable-stage-wrap">
+            <div class="turntable-stage" id="beogram-stage"></div>
+            <p class="turntable-hint" id="turntable-hint">Drag to rotate · Click deck to play</p>
+          </div>
+
+          <div class="turntable-bar">
+            <div class="turntable-controls" role="group" aria-label="Turntable controls">
+              <button class="turntable-btn" id="turntable-play" type="button" aria-pressed="false">Play</button>
+              <button class="turntable-btn" id="turntable-vinyl" type="button" aria-pressed="false">Vinyl: Off</button>
+              <button class="turntable-btn" id="turntable-lid" type="button" aria-pressed="true">Lid: Open</button>
+              <button class="turntable-btn" id="turntable-sound" type="button" aria-pressed="false">Sound: Off</button>
+              <button class="turntable-btn turntable-btn-muted" id="turntable-reset" type="button">Reset view</button>
+            </div>
+            <div class="turntable-status" aria-live="polite">
+              <span class="turntable-dot" id="turntable-status-dot" aria-hidden="true"></span>
+              <span id="turntable-status-text">Standby</span>
+            </div>
+          </div>
         </div>
       </section>
     </main>

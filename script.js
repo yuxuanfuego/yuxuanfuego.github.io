@@ -4,6 +4,7 @@ const translations = {
     navHome: "About",
     navPublications: "Publications",
     navProject: "Projects",
+    navTurntable: "Turntable",
     bioOne: "I am an AI researcher and independent developer based in Shanghai.",
     bioTwo: "My research interests include agents and reinforcement learning.",
     bioThree:
@@ -33,12 +34,15 @@ const translations = {
     homeLabel: "Yuxuan Fu — About",
     aboutLabel: "About Yuxuan Fu",
     portraitAlt: "Portrait image selected by Yuxuan Fu",
+    turntableTitle: "Turntable",
+    turntableCaption: "Beogram 4000c · Tangential Tracking · Walnut & Champagne Aluminum",
   },
   zh: {
     skip: "跳至正文",
     navHome: "关于",
     navPublications: "发表成果",
     navProject: "项目",
+    navTurntable: "唱片机",
     bioOne: "我是一名常驻上海的人工智能研究者和独立开发者。",
     bioTwo: "我的研究方向包括智能体与强化学习。",
     bioThree: "我近期的工作聚焦于主动式智能体、标签噪声下的鲁棒学习，以及医疗人工智能。",
@@ -64,6 +68,8 @@ const translations = {
     homeLabel: "Yuxuan Fu — 关于",
     aboutLabel: "关于 Yuxuan Fu",
     portraitAlt: "Yuxuan Fu 选用的个人图片",
+    turntableTitle: "唱片机",
+    turntableCaption: "Beogram 4000c · 切线循迹 · 胡桃木与香槟拉丝铝",
   },
 };
 
@@ -113,6 +119,8 @@ function setLanguage(language) {
     button.classList.toggle("is-active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
   });
+
+  window.dispatchEvent(new CustomEvent("homepage:languagechange", { detail: { language } }));
 }
 
 languageButtons.forEach((button) => {
