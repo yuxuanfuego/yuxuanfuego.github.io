@@ -1115,6 +1115,8 @@ const TURNTABLE_COPY = {
     loading: "Loading…",
     audioError: "Audio unavailable",
     onPlatter: "On platter",
+    shelfHide: "Hide",
+    shelfShow: "Show",
     canvasAria: "Interactive 3D Bang & Olufsen Beogram 4000c turntable",
     controlsAria: "Turntable controls",
     progressAria: "Playback progress",
@@ -1140,6 +1142,8 @@ const TURNTABLE_COPY = {
     loading: "加载中…",
     audioError: "音频暂不可用",
     onPlatter: "唱盘中",
+    shelfHide: "收起",
+    shelfShow: "展开",
     canvasAria: "可交互 3D Bang & Olufsen Beogram 4000c 黑胶唱片机",
     controlsAria: "唱片机控制按钮",
     progressAria: "播放进度",
@@ -1169,8 +1173,11 @@ function initTurntable() {
   const audioNoticeEl = document.getElementById("turntable-audio-notice");
   const appleLinkEl = document.getElementById("turntable-apple-link");
   const tracklistEl = document.getElementById("turntable-tracklist");
-  const shelfRowEl = document.getElementById("vinyl-shelf-row");
-  const shelfLabelsEl = document.getElementById("vinyl-shelf-labels");
+  const rackEl = document.getElementById("vinyl-rack");
+  const rackToggleBtn = document.getElementById("vinyl-rack-toggle");
+  const rackToggleTextEl = document.getElementById("vinyl-rack-toggle-text");
+  const rackCountEl = document.getElementById("vinyl-rack-count");
+  const rackTiersEl = document.getElementById("vinyl-rack-tiers");
   const audioEl = document.getElementById("turntable-audio");
   const ytHostEl = document.getElementById("turntable-yt-host");
 
@@ -1303,6 +1310,7 @@ function initTurntable() {
     playing: false,
     hasVinyl: false,
     lidOpen: true,
+    shelfOpen: true,
     muted: false,
     sourceMode: "youtube", // "youtube" (full track) | "apple" (30s automatic fallback)
     activeYoutubeId: "",
@@ -1612,16 +1620,26 @@ function initTurntable() {
   }
 
   function renderShelf() {
-    if (!shelfRowEl || !shelfLabelsEl) return;
+    if (!rackTiersEl) return;
     const lang = document.documentElement.lang === "zh" ? "zh" : "en";
     const copy = TURNTABLE_COPY[lang];
-    shelfRowEl.innerHTML = "";
-    shelfLabelsEl.innerHTML = "";
+    rackTiersEl.innerHTML = "";
+
+    if (rackCountEl) rackCountEl.textContent = String(VINYL_COLLECTION.length);
+    if (rackEl) rackEl.classList.toggle("is-collapsed", !state.shelfOpen);
+    if (rackToggleBtn) rackToggleBtn.setAttribute("aria-expanded", String(state.shelfOpen));
+    if (rackToggleTextEl) rackToggleTextEl.textContent = state.shelfOpen ? copy.shelfHide : copy.shelfShow;
 
     VINYL_COLLECTION.forEach((album, idx) => {
       const isSelected = idx === state.albumIndex;
       const isOnPlatter = isSelected && state.hasVinyl;
       const artistName = album.artist[lang] ?? album.artist.en;
+
+      const tier = document.createElement("article");
+      tier.className = "vinyl-tier";
+
+      const stageRow = document.createElement("div");
+      stageRow.className = "vinyl-tier-stage-row";
 
       const card = document.createElement("button");
       card.type = "button";
@@ -1644,7 +1662,11 @@ function initTurntable() {
         </span>
       `;
       card.addEventListener("click", () => handleShelfSelection(idx));
-      shelfRowEl.appendChild(card);
+      stageRow.appendChild(card);
+
+      const ledge = document.createElement("div");
+      ledge.className = "vinyl-shelf-ledge";
+      ledge.setAttribute("aria-hidden", "true");
 
       const labelBtn = document.createElement("button");
       labelBtn.type = "button";
@@ -1654,7 +1676,11 @@ function initTurntable() {
         <span class="vinyl-sleeve-artist">${artistName} · ${album.year}</span>
       `;
       labelBtn.addEventListener("click", () => handleShelfSelection(idx));
-      shelfLabelsEl.appendChild(labelBtn);
+
+      tier.appendChild(stageRow);
+      tier.appendChild(ledge);
+      tier.appendChild(labelBtn);
+      rackTiersEl.appendChild(tier);
     });
   }
 
@@ -1895,6 +1921,10 @@ function initTurntable() {
   btnVinyl?.addEventListener("click", toggleVinyl);
   btnLid?.addEventListener("click", toggleLid);
   btnMute?.addEventListener("click", toggleMute);
+  rackToggleBtn?.addEventListener("click", () => {
+    state.shelfOpen = !state.shelfOpen;
+    renderShelf();
+  });
   btnReset?.addEventListener("click", () => {
     orbit.targetTheta = defaultSpherical.theta;
     orbit.targetPhi = defaultSpherical.phi;

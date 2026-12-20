@@ -17,9 +17,9 @@
     />
     <link rel="icon" type="image/jpeg" href="assets/yuxuan-fu.jpg?v=2" />
     <link rel="apple-touch-icon" href="assets/yuxuan-fu.jpg?v=2" />
-    <link rel="stylesheet" href="style.css?v=7" />
-    <script src="script.js?v=5" defer></script>
-    <script type="module" src="turntable.js?v=5"></script>
+    <link rel="stylesheet" href="style.css?v=8" />
+    <script src="script.js?v=6" defer></script>
+    <script type="module" src="turntable.js?v=6"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -229,7 +229,33 @@
         </div>
       </section>
 
-      <section class="content-section section-grid" id="turntable" aria-labelledby="turntable-title">
+      <section class="content-section section-grid turntable-section" id="turntable" aria-labelledby="turntable-title">
+        <aside class="vinyl-rack" id="vinyl-rack" aria-labelledby="vinyl-rack-title">
+          <button
+            class="vinyl-rack-toggle"
+            id="vinyl-rack-toggle"
+            type="button"
+            aria-expanded="true"
+            aria-controls="vinyl-rack-body"
+          >
+            <span class="vinyl-rack-heading-wrap">
+              <span class="vinyl-rack-heading" id="vinyl-rack-title" data-i18n="vinylRackTitle">Record Shelf</span>
+              <span class="vinyl-rack-count" id="vinyl-rack-count">2</span>
+            </span>
+            <span class="vinyl-rack-toggle-action">
+              <span id="vinyl-rack-toggle-text">Hide</span>
+              <span class="vinyl-rack-chevron" aria-hidden="true"></span>
+            </span>
+          </button>
+
+          <div class="vinyl-rack-body" id="vinyl-rack-body">
+            <div class="vinyl-rack-body-inner">
+              <p class="vinyl-rack-caption" data-i18n="vinylRackCaption">Select a sleeve to spin</p>
+              <div class="vinyl-rack-tiers" id="vinyl-rack-tiers"></div>
+            </div>
+          </div>
+        </aside>
+
         <div class="section-content">
           <div class="turntable-header">
             <h2 id="turntable-title" data-i18n="turntableTitle">Turntable</h2>
@@ -291,21 +317,6 @@
             </div>
 
             <div class="turntable-tracklist" id="turntable-tracklist" role="group" aria-label="Album preview tracks"></div>
-          </div>
-
-          <div class="vinyl-rack" aria-labelledby="vinyl-rack-title">
-            <div class="vinyl-rack-header">
-              <h3 id="vinyl-rack-title" data-i18n="vinylRackTitle">Record Shelf</h3>
-              <p class="vinyl-rack-caption" id="vinyl-rack-caption" data-i18n="vinylRackCaption">
-                2 LPs · Select a sleeve to spin
-              </p>
-            </div>
-
-            <div class="vinyl-shelf">
-              <div class="vinyl-shelf-row" id="vinyl-shelf-row"></div>
-              <div class="vinyl-shelf-ledge" aria-hidden="true"></div>
-              <div class="vinyl-shelf-labels" id="vinyl-shelf-labels"></div>
-            </div>
           </div>
 
           <audio id="turntable-audio" preload="none"></audio>

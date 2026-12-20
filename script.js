@@ -37,7 +37,7 @@ const translations = {
     turntableTitle: "Turntable",
     turntableCaption: "Beogram 4000c · Tangential Tracking · Walnut & Champagne Aluminum",
     vinylRackTitle: "Record Shelf",
-    vinylRackCaption: "2 LPs · Select a sleeve to spin",
+    vinylRackCaption: "Select a sleeve to spin",
   },
   zh: {
     skip: "跳至正文",
@@ -73,7 +73,7 @@ const translations = {
     turntableTitle: "唱片机",
     turntableCaption: "Beogram 4000c · 切线循迹 · 胡桃木与香槟拉丝铝",
     vinylRackTitle: "黑胶唱片架",
-    vinylRackCaption: "2 张黑胶 · 点击封套放上唱盘",
+    vinylRackCaption: "点击封套放上唱盘",
   },
 };
 

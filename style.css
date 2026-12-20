@@ -609,57 +609,143 @@ h2 {
   border-bottom-color: #6c3a1d;
 }
 
-/* Walnut Vinyl Record Display Rack */
+/* Collapsible Walnut Vinyl Record Display Rack (left column beside 3D turntable) */
+.turntable-section {
+  align-items: start;
+}
+
 .vinyl-rack {
-  margin-top: clamp(2.4rem, 3.6vw, 3.4rem);
-}
-
-.vinyl-rack-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.35rem 1.4rem;
-  margin-bottom: 1.4rem;
-}
-
-.vinyl-rack-header h3 {
-  margin: 0;
-  font-family: "Cormorant Garamond", Garamond, Georgia, serif;
-  font-size: clamp(1.5rem, 2vw, 1.9rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-html[lang="zh"] .vinyl-rack-header h3 {
-  font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
-}
-
-.vinyl-rack-caption {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.94rem;
-}
-
-.vinyl-shelf {
-  position: relative;
+  grid-column: 1;
+  grid-row: 1;
   width: 100%;
   min-width: 0;
 }
 
-.vinyl-shelf-row {
+.turntable-section .section-content {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.vinyl-rack-toggle {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: clamp(0.75rem, 1.15vw, 1.25rem) 0 0.85rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: color 130ms ease;
+}
+
+.vinyl-rack-toggle:hover,
+.vinyl-rack-toggle:focus-visible {
+  color: var(--link-hover);
+}
+
+.vinyl-rack-heading-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.vinyl-rack-heading {
+  font-family: "Cormorant Garamond", Garamond, Georgia, serif;
+  font-size: clamp(1.35rem, 1.75vw, 1.72rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+html[lang="zh"] .vinyl-rack-heading {
+  font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
+}
+
+.vinyl-rack-count {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vinyl-rack-toggle-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  transition: color 130ms ease;
+}
+
+.vinyl-rack-toggle:hover .vinyl-rack-toggle-action,
+.vinyl-rack-toggle:focus-visible .vinyl-rack-toggle-action {
+  color: var(--link-hover);
+}
+
+.vinyl-rack-chevron {
+  width: 0.44rem;
+  height: 0.44rem;
+  border-right: 1.3px solid currentColor;
+  border-bottom: 1.3px solid currentColor;
+  transform: translateY(-1px) rotate(45deg);
+  transition: transform 240ms cubic-bezier(0.22, 0.85, 0.32, 1);
+}
+
+.vinyl-rack.is-collapsed .vinyl-rack-chevron {
+  transform: translateY(1px) rotate(-45deg);
+}
+
+.vinyl-rack-body {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 13.8rem));
-  gap: 2.2rem 4rem;
-  padding: 0.35rem 0.6rem 0;
-  align-items: end;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.22, 0.85, 0.32, 1),
+    opacity 220ms ease;
+}
+
+.vinyl-rack.is-collapsed .vinyl-rack-body {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vinyl-rack-body-inner {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.vinyl-rack-caption {
+  margin: 0.85rem 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+
+.vinyl-rack-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 1.7rem;
+  padding-bottom: 0.4rem;
+}
+
+.vinyl-tier {
+  width: 100%;
+  min-width: 0;
+}
+
+.vinyl-tier-stage-row {
+  padding: 0.35rem 22% 0 0.3rem;
 }
 
 .vinyl-sleeve-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: block;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -671,6 +757,7 @@ html[lang="zh"] .vinyl-rack-header h3 {
 
 .vinyl-sleeve-stage {
   position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   transition: transform 280ms cubic-bezier(0.22, 0.85, 0.32, 1);
@@ -682,7 +769,7 @@ html[lang="zh"] .vinyl-rack-header h3 {
 }
 
 .vinyl-sleeve-card.is-selected .vinyl-sleeve-stage {
-  transform: translateY(-6px);
+  transform: translateY(-5px);
 }
 
 .vinyl-disc-peek {
@@ -724,11 +811,12 @@ html[lang="zh"] .vinyl-rack-header h3 {
 }
 
 .vinyl-sleeve-card.is-selected .vinyl-disc-peek {
-  transform: translateX(23%);
+  transform: translateX(24%);
 }
 
 .vinyl-sleeve-jacket {
   position: relative;
+  display: block;
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -764,15 +852,15 @@ html[lang="zh"] .vinyl-rack-header h3 {
 
 .vinyl-sleeve-badge {
   position: absolute;
-  top: 0.55rem;
-  left: 0.55rem;
+  top: 0.48rem;
+  left: 0.48rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.16rem 0.48rem;
-  background: rgba(23, 21, 19, 0.76);
+  gap: 0.32rem;
+  padding: 0.14rem 0.44rem;
+  background: rgba(23, 21, 19, 0.78);
   color: #f4f1ea;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.02em;
   opacity: 0;
   transform: translateY(-2px);
@@ -781,8 +869,8 @@ html[lang="zh"] .vinyl-rack-header h3 {
 }
 
 .vinyl-sleeve-badge-dot {
-  width: 0.36rem;
-  height: 0.36rem;
+  width: 0.34rem;
+  height: 0.34rem;
   border-radius: 50%;
   background: #e63a24;
   box-shadow: 0 0 6px rgba(230, 58, 36, 0.75);
@@ -795,26 +883,20 @@ html[lang="zh"] .vinyl-rack-header h3 {
 
 .vinyl-shelf-ledge {
   position: relative;
-  height: 14px;
-  margin-top: 0;
+  height: 11px;
   border-radius: 1px;
   background: linear-gradient(180deg, #744021 0%, #592d15 52%, #3d1d0c 100%);
   box-shadow:
     0 1px 0 rgba(255, 232, 210, 0.25) inset,
-    0 10px 18px -6px rgba(34, 18, 8, 0.32),
-    0 3px 6px rgba(34, 18, 8, 0.18);
+    0 8px 14px -5px rgba(34, 18, 8, 0.32),
+    0 2px 5px rgba(34, 18, 8, 0.18);
   z-index: 3;
 }
 
-.vinyl-shelf-labels {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 13.8rem));
-  gap: 1rem 4rem;
-  padding: 0.85rem 0.6rem 0;
-}
-
 .vinyl-label-btn {
-  padding: 0;
+  display: block;
+  width: 100%;
+  padding: 0.58rem 0.25rem 0;
   border: 0;
   background: none;
   text-align: left;
@@ -826,17 +908,17 @@ html[lang="zh"] .vinyl-rack-header h3 {
 .vinyl-sleeve-title {
   display: block;
   color: var(--ink);
-  font-size: 1.06rem;
+  font-size: 1.02rem;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.22;
   transition: color 130ms ease;
 }
 
 .vinyl-sleeve-artist {
   display: block;
-  margin-top: 0.15rem;
+  margin-top: 0.12rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   line-height: 1.3;
 }
 
@@ -892,6 +974,31 @@ html[lang="zh"] .vinyl-rack-header h3 {
 
   .section-content {
     grid-column: 1;
+  }
+
+  .turntable-section .section-content {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .vinyl-rack {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 2.2rem;
+  }
+
+  .vinyl-rack-toggle {
+    padding-top: 0;
+  }
+
+  .vinyl-rack-tiers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem 1.4rem;
+  }
+
+  .vinyl-tier-stage-row {
+    padding: 0.3rem 14% 0 0.15rem;
   }
 }
 
@@ -978,26 +1085,26 @@ html[lang="zh"] .vinyl-rack-header h3 {
     gap: 0.45rem 0.9rem;
   }
 
-  .vinyl-shelf-row,
-  .vinyl-shelf-labels {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 1.35rem;
-    padding-left: 0.15rem;
-    padding-right: 0.15rem;
+  .vinyl-rack-tiers {
+    gap: 1.1rem 1rem;
+  }
+
+  .vinyl-tier-stage-row {
+    padding: 0.25rem 12% 0 0.1rem;
   }
 
   .vinyl-sleeve-card:hover .vinyl-disc-peek,
   .vinyl-sleeve-card:focus-visible .vinyl-disc-peek,
   .vinyl-sleeve-card.is-selected .vinyl-disc-peek {
-    transform: translateX(12%);
+    transform: translateX(13%);
   }
 
   .vinyl-sleeve-title {
-    font-size: 0.96rem;
+    font-size: 0.94rem;
   }
 
   .vinyl-sleeve-artist {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
 }
 
