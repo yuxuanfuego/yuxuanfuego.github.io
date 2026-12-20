@@ -973,6 +973,8 @@ const VINYL_COLLECTION = [
       {
         title: "Automatic",
         labelCover: "assets/automatic-cover.jpg",
+        youtubeIds: ["-9DxpPiE458"],
+        durationHint: 257,
         previewUrl:
           "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fc/e4/4d/fce44d31-8347-fc2a-5b34-0fda0b7b14c2/mzaf_6410928549198808418.plus.aac.p.m4a",
         appleMusicUrl:
@@ -981,6 +983,8 @@ const VINYL_COLLECTION = [
       {
         title: "First Love",
         labelCover: "assets/first-love-cover.jpg",
+        youtubeIds: ["iBUV7dxGhno", "o1sUaVJUeB0"],
+        durationHint: 313,
         previewUrl:
           "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d0/b8/23/d0b823d5-e55b-6ee8-c1ec-2c91fd43aba3/mzaf_706648209162590351.plus.aac.p.m4a",
         appleMusicUrl:
@@ -989,6 +993,8 @@ const VINYL_COLLECTION = [
       {
         title: "time will tell",
         labelCover: "assets/automatic-cover.jpg",
+        youtubeIds: ["Xm5cxq23mQk"],
+        durationHint: 327,
         previewUrl:
           "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4c/57/1c/4c571c0b-0a58-d442-1dd3-fddbb4639584/mzaf_13279449789311515342.plus.aac.p.m4a",
         appleMusicUrl:
@@ -1007,6 +1013,8 @@ const VINYL_COLLECTION = [
       {
         title: "Tell Me Oh Mama",
         labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["X-YRZJpIaoY", "Qboa0V8PeB4"],
+        durationHint: 241,
         previewUrl:
           "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1f/3e/bb/1f3ebb35-0c96-2146-7061-1e1c755315c8/mzaf_900168299437954021.plus.aac.p.m4a",
         appleMusicUrl:
@@ -1015,6 +1023,8 @@ const VINYL_COLLECTION = [
       {
         title: "予感",
         labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["_bQRsgHFAkg", "I688rKIIVfU"],
+        durationHint: 276,
         previewUrl:
           "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e3/f2/20/e3f220c2-e3aa-7b7c-a183-4d99dfa97e7c/mzaf_15138239877044734935.plus.aac.p.m4a",
         appleMusicUrl:
@@ -1023,6 +1033,8 @@ const VINYL_COLLECTION = [
       {
         title: "Sunday",
         labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["Los4MsZC5R0", "jE-rHyOdT50"],
+        durationHint: 259,
         previewUrl:
           "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c2/ee/71/c2ee7109-d726-8541-7014-123b95077fc8/mzaf_181812449764373683.plus.aac.p.m4a",
         appleMusicUrl:
@@ -1031,6 +1043,8 @@ const VINYL_COLLECTION = [
       {
         title: "まどろみ",
         labelCover: "assets/quiet-emotion-cover.jpg",
+        youtubeIds: ["hqd6uZTsTqc", "ypavmefc4T4"],
+        durationHint: 254,
         previewUrl:
           "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a2/1b/11/a21b110b-b958-e338-23a1-cdd48a6f7af3/mzaf_12250609564536157702.plus.aac.p.m4a",
         appleMusicUrl:
@@ -1039,6 +1053,39 @@ const VINYL_COLLECTION = [
     ],
   },
 ];
+
+let youtubeApiPromise = null;
+function loadYouTubeIframeAPI(timeoutMs = 4500) {
+  if (window.YT && typeof window.YT.Player === "function") {
+    return Promise.resolve(window.YT);
+  }
+  if (youtubeApiPromise) return youtubeApiPromise;
+
+  youtubeApiPromise = new Promise((resolve) => {
+    let settled = false;
+    const finish = (yt) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      resolve(yt);
+    };
+
+    const timer = window.setTimeout(() => finish(null), timeoutMs);
+    const prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prevReady === "function") prevReady();
+      finish(window.YT && typeof window.YT.Player === "function" ? window.YT : null);
+    };
+
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.async = true;
+    script.onerror = () => finish(null);
+    document.head.appendChild(script);
+  });
+
+  return youtubeApiPromise;
+}
 
 function formatTrackTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -1062,14 +1109,16 @@ const TURNTABLE_COPY = {
     statusPlaying: "33⅓ RPM · Playing",
     statusStandby: "Standby",
     hint: "Drag to rotate · Click deck to play",
-    applePreview: "Preview · Apple Music ↗",
+    youtubeFull: "Full track · YouTube ↗",
+    applePreview: "30s preview · Apple Music ↗",
+    fallbackNotice: "Embed restricted · 30s preview",
     loading: "Loading…",
-    audioError: "Preview unavailable",
+    audioError: "Audio unavailable",
     onPlatter: "On platter",
     canvasAria: "Interactive 3D Bang & Olufsen Beogram 4000c turntable",
     controlsAria: "Turntable controls",
     progressAria: "Playback progress",
-    tracksAria: "Album preview tracks",
+    tracksAria: "Album tracks",
     fallback: "Interactive 3D view requires WebGL.",
   },
   zh: {
@@ -1085,14 +1134,16 @@ const TURNTABLE_COPY = {
     statusPlaying: "33⅓ RPM · 播放中",
     statusStandby: "待机",
     hint: "拖拽旋转视角 · 点击唱机面板播放",
-    applePreview: "试听 · Apple Music ↗",
+    youtubeFull: "完整版 · YouTube ↗",
+    applePreview: "30秒试听 · Apple Music ↗",
+    fallbackNotice: "版权限制嵌入 · 已切换 30 秒试听",
     loading: "加载中…",
-    audioError: "试听暂不可用",
+    audioError: "音频暂不可用",
     onPlatter: "唱盘中",
     canvasAria: "可交互 3D Bang & Olufsen Beogram 4000c 黑胶唱片机",
     controlsAria: "唱片机控制按钮",
     progressAria: "播放进度",
-    tracksAria: "专辑试听曲目",
+    tracksAria: "专辑曲目",
     fallback: "当前浏览器不支持 WebGL 3D 视图。",
   },
 };
@@ -1121,6 +1172,7 @@ function initTurntable() {
   const shelfRowEl = document.getElementById("vinyl-shelf-row");
   const shelfLabelsEl = document.getElementById("vinyl-shelf-labels");
   const audioEl = document.getElementById("turntable-audio");
+  const ytHostEl = document.getElementById("turntable-yt-host");
 
   let renderer;
   try {
@@ -1252,7 +1304,13 @@ function initTurntable() {
     hasVinyl: false,
     lidOpen: true,
     muted: false,
+    sourceMode: "youtube", // "youtube" (full track) | "apple" (30s automatic fallback)
+    activeYoutubeId: "",
+    ytAttemptIdx: 0,
+    ytStatus: "loading", // "loading" | "ready" | "unavailable"
     noticeKey: "",
+    currentTime: 0,
+    duration: 257,
     platterSpeed: 0,
     armX: ARM_PARK_X,
     armPitch: 0,
@@ -1262,6 +1320,12 @@ function initTurntable() {
     visible: true,
   };
 
+  let ytPlayer = null;
+  let ytLoadedVideoId = "";
+  let ytWatchdogTimer = null;
+  let ytProgressTimer = null;
+  let playbackToken = 0;
+
   function getActiveAlbum() {
     return VINYL_COLLECTION[state.albumIndex] ?? VINYL_COLLECTION[0];
   }
@@ -1269,6 +1333,29 @@ function initTurntable() {
   function getActiveTrack() {
     const album = getActiveAlbum();
     return album.tracks[state.trackIndex] ?? album.tracks[0];
+  }
+
+  function clearYtTimers() {
+    if (ytWatchdogTimer) {
+      window.clearTimeout(ytWatchdogTimer);
+      ytWatchdogTimer = null;
+    }
+    if (ytProgressTimer) {
+      window.clearInterval(ytProgressTimer);
+      ytProgressTimer = null;
+    }
+  }
+
+  function startYtProgressPolling() {
+    if (ytProgressTimer) window.clearInterval(ytProgressTimer);
+    ytProgressTimer = window.setInterval(() => {
+      if (state.sourceMode !== "youtube" || !ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+      const cur = ytPlayer.getCurrentTime();
+      const dur = ytPlayer.getDuration();
+      if (Number.isFinite(cur) && cur >= 0) state.currentTime = cur;
+      if (Number.isFinite(dur) && dur > 0) state.duration = dur;
+      syncProgressUI();
+    }, 250);
   }
 
   function applyVinylArtwork() {
@@ -1296,11 +1383,17 @@ function initTurntable() {
   }
 
   function syncProgressUI() {
-    const duration =
-      audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 30;
-    const current = audioEl ? audioEl.currentTime : 0;
-    const ratio = Math.min(1, Math.max(0, current / duration));
+    let duration = state.duration || getActiveTrack().durationHint || 30;
+    let current = state.currentTime || 0;
 
+    if (state.sourceMode === "apple" && audioEl) {
+      duration = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 30;
+      current = audioEl.currentTime || 0;
+      state.duration = duration;
+      state.currentTime = current;
+    }
+
+    const ratio = duration > 0 ? Math.min(1, Math.max(0, current / duration)) : 0;
     if (state.playing || current > 0) {
       state.playTrackProgress = ratio;
     } else {
@@ -1311,6 +1404,197 @@ function initTurntable() {
     if (progressBar) progressBar.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
     if (timeText) timeText.textContent = `${formatTrackTime(current)} / ${formatTrackTime(duration)}`;
   }
+
+  function handleTrackEnded() {
+    const album = getActiveAlbum();
+    if (state.trackIndex + 1 < album.tracks.length) {
+      selectAlbumAndTrack(state.albumIndex, state.trackIndex + 1, true);
+      return;
+    }
+    clearYtTimers();
+    state.playing = false;
+    state.currentTime = 0;
+    state.playTrackProgress = 0;
+    state.noticeKey = "";
+    if (audioEl) audioEl.currentTime = 0;
+    updateLabels();
+  }
+
+  async function fallbackToApplePreview(token, showNotice = true) {
+    if (token !== playbackToken || !state.playing) return;
+    clearYtTimers();
+    if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+      try {
+        ytPlayer.pauseVideo();
+      } catch {
+        // ignore
+      }
+    }
+    state.sourceMode = "apple";
+    state.currentTime = 0;
+    state.duration = 30;
+    state.noticeKey = showNotice ? "fallbackNotice" : "loading";
+    syncAudioSource(true);
+    updateLabels();
+
+    if (!audioEl) return;
+    try {
+      await audioEl.play();
+      if (token === playbackToken) {
+        state.noticeKey = showNotice ? "fallbackNotice" : "";
+        updateLabels();
+      }
+    } catch {
+      if (token === playbackToken) {
+        state.noticeKey = "audioError";
+        updateLabels();
+      }
+    }
+  }
+
+  function tryYouTubePlayback(token, resumeOnly = false) {
+    if (token !== playbackToken || !state.playing) return;
+    const track = getActiveTrack();
+    const ids = track.youtubeIds || [];
+    const vid = ids[state.ytAttemptIdx];
+
+    if (!vid || !ytPlayer || state.ytStatus !== "ready") {
+      fallbackToApplePreview(token, true);
+      return;
+    }
+
+    if (audioEl) audioEl.pause();
+    clearYtTimers();
+    state.sourceMode = "youtube";
+    state.activeYoutubeId = vid;
+    state.duration = track.durationHint || 240;
+    state.noticeKey = "loading";
+    updateLabels();
+
+    try {
+      if (state.muted && typeof ytPlayer.mute === "function") {
+        ytPlayer.mute();
+      } else if (!state.muted && typeof ytPlayer.unMute === "function") {
+        ytPlayer.unMute();
+      }
+
+      if (ytLoadedVideoId === vid && (resumeOnly || state.currentTime === 0) && typeof ytPlayer.playVideo === "function") {
+        ytPlayer.playVideo();
+      } else {
+        ytLoadedVideoId = vid;
+        state.currentTime = 0;
+        ytPlayer.loadVideoById({ videoId: vid, startSeconds: 0 });
+      }
+    } catch {
+      handleYouTubeError(token);
+      return;
+    }
+
+    // Watchdog: if YouTube doesn't enter PLAYING within 4s (geo-block / network block), try backup ID or fall back to Apple Music
+    ytWatchdogTimer = window.setTimeout(() => {
+      if (token !== playbackToken || !state.playing || state.sourceMode !== "youtube") return;
+      const ytStateNow = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (ytStateNow !== 1) {
+        handleYouTubeError(token);
+      }
+    }, 4000);
+  }
+
+  function handleYouTubeError(token) {
+    if (token !== playbackToken || !state.playing) return;
+    const track = getActiveTrack();
+    const ids = track.youtubeIds || [];
+    if (state.ytAttemptIdx + 1 < ids.length) {
+      state.ytAttemptIdx += 1;
+      tryYouTubePlayback(token, false);
+      return;
+    }
+    fallbackToApplePreview(token, true);
+  }
+
+  // Pre-warm YouTube IFrame API in background (4.5s timeout so China direct connections instantly know to use Apple Music)
+  const ytReadyPromise = new Promise((resolve) => {
+    if (!ytHostEl) {
+      state.ytStatus = "unavailable";
+      resolve(false);
+      return;
+    }
+    loadYouTubeIframeAPI(4500).then((YT) => {
+      if (!YT) {
+        state.ytStatus = "unavailable";
+        state.sourceMode = "apple";
+        state.duration = 30;
+        updateLabels();
+        resolve(false);
+        return;
+      }
+      const initialVid = VINYL_COLLECTION[0].tracks[0].youtubeIds[0];
+      const playerMount = document.createElement("div");
+      ytHostEl.appendChild(playerMount);
+
+      const initFallbackTimer = window.setTimeout(() => {
+        if (state.ytStatus === "loading") {
+          state.ytStatus = "unavailable";
+          state.sourceMode = "apple";
+          state.duration = 30;
+          updateLabels();
+          resolve(false);
+        }
+      }, 4500);
+
+      try {
+        ytPlayer = new YT.Player(playerMount, {
+          width: "2",
+          height: "2",
+          videoId: initialVid,
+          playerVars: {
+            autoplay: 0,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            iv_load_policy: 3,
+            modestbranding: 1,
+            playsinline: 1,
+            rel: 0,
+            origin: window.location.origin,
+          },
+          events: {
+            onReady: () => {
+              window.clearTimeout(initFallbackTimer);
+              ytLoadedVideoId = initialVid;
+              state.ytStatus = "ready";
+              resolve(true);
+            },
+            onStateChange: (event) => {
+              if (state.sourceMode !== "youtube") return;
+              if (event.data === YT.PlayerState.PLAYING) {
+                if (ytWatchdogTimer) {
+                  window.clearTimeout(ytWatchdogTimer);
+                  ytWatchdogTimer = null;
+                }
+                state.noticeKey = "";
+                const dur = ytPlayer.getDuration();
+                if (Number.isFinite(dur) && dur > 0) state.duration = dur;
+                startYtProgressPolling();
+                updateLabels();
+              } else if (event.data === YT.PlayerState.ENDED) {
+                handleTrackEnded();
+              }
+            },
+            onError: () => {
+              if (state.sourceMode === "youtube" && state.playing) {
+                handleYouTubeError(playbackToken);
+              }
+            },
+          },
+        });
+      } catch {
+        window.clearTimeout(initFallbackTimer);
+        state.ytStatus = "unavailable";
+        resolve(false);
+      }
+    });
+  });
 
   function renderTracklist() {
     if (!tracklistEl) return;
@@ -1422,8 +1706,14 @@ function initTurntable() {
       trackAlbumEl.textContent = `· ${album.title} (${album.year})`;
     }
     if (appleLinkEl) {
-      appleLinkEl.href = track.appleMusicUrl;
-      appleLinkEl.textContent = copy.applePreview;
+      if (state.sourceMode === "youtube" && (state.activeYoutubeId || track.youtubeIds?.[0])) {
+        const vid = state.activeYoutubeId || track.youtubeIds[0];
+        appleLinkEl.href = `https://www.youtube.com/watch?v=${vid}`;
+        appleLinkEl.textContent = copy.youtubeFull;
+      } else {
+        appleLinkEl.href = track.appleMusicUrl;
+        appleLinkEl.textContent = copy.applePreview;
+      }
     }
     if (audioNoticeEl) {
       audioNoticeEl.textContent = state.noticeKey ? copy[state.noticeKey] ?? "" : "";
@@ -1439,27 +1729,47 @@ function initTurntable() {
     syncProgressUI();
   }
 
-  async function startPlayback() {
+  async function startPlayback(resumeOnly = false) {
+    playbackToken += 1;
+    const token = playbackToken;
     state.hasVinyl = true;
     state.playing = true;
     state.noticeKey = "loading";
-    syncAudioSource(false);
+    if (!resumeOnly) state.ytAttemptIdx = 0;
     updateLabels();
 
-    if (!audioEl) return;
-    if (audioEl.ended) audioEl.currentTime = 0;
-    try {
-      await audioEl.play();
-      state.noticeKey = "";
-    } catch {
-      state.noticeKey = "audioError";
+    if (state.ytStatus === "ready") {
+      tryYouTubePlayback(token, resumeOnly);
+      return;
     }
-    updateLabels();
+
+    if (state.ytStatus === "loading") {
+      const ready = await Promise.race([
+        ytReadyPromise,
+        new Promise((resolve) => window.setTimeout(() => resolve(false), 2400)),
+      ]);
+      if (token !== playbackToken || !state.playing) return;
+      if (ready && state.ytStatus === "ready") {
+        tryYouTubePlayback(token, resumeOnly);
+        return;
+      }
+    }
+
+    await fallbackToApplePreview(token, true);
   }
 
   function pausePlayback() {
+    playbackToken += 1;
+    clearYtTimers();
     state.playing = false;
     state.noticeKey = "";
+    if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+      try {
+        ytPlayer.pauseVideo();
+      } catch {
+        // ignore
+      }
+    }
     if (audioEl) audioEl.pause();
     updateLabels();
   }
@@ -1468,22 +1778,36 @@ function initTurntable() {
     if (state.playing) {
       pausePlayback();
     } else {
-      startPlayback();
+      const track = getActiveTrack();
+      const canResume =
+        (state.sourceMode === "youtube" &&
+          ytLoadedVideoId === (state.activeYoutubeId || track.youtubeIds?.[0]) &&
+          state.currentTime > 0) ||
+        (state.sourceMode === "apple" && audioEl && audioEl.currentTime > 0);
+      startPlayback(Boolean(canResume));
     }
   }
 
   function selectAlbumAndTrack(albumIdx, trackIdx, autoPlay = true) {
     const albumChanged = albumIdx !== state.albumIndex;
+    playbackToken += 1;
+    clearYtTimers();
     state.albumIndex = albumIdx;
     state.trackIndex = trackIdx;
     state.hasVinyl = true;
+    state.ytAttemptIdx = 0;
+    state.currentTime = 0;
+    state.playTrackProgress = 0;
+    state.duration = getActiveTrack().durationHint || 240;
+    state.sourceMode = state.ytStatus === "unavailable" ? "apple" : "youtube";
+    state.activeYoutubeId = getActiveTrack().youtubeIds?.[0] || "";
     if (albumChanged) {
       state.vinylDrop = 0.08;
     }
     applyVinylArtwork();
     syncAudioSource(true);
     if (autoPlay) {
-      startPlayback();
+      startPlayback(false);
     } else {
       updateLabels();
     }
@@ -1500,8 +1824,19 @@ function initTurntable() {
   function toggleVinyl() {
     state.hasVinyl = !state.hasVinyl;
     if (!state.hasVinyl) {
+      playbackToken += 1;
+      clearYtTimers();
       state.playing = false;
       state.noticeKey = "";
+      state.currentTime = 0;
+      state.playTrackProgress = 0;
+      if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
+        try {
+          ytPlayer.stopVideo();
+        } catch {
+          // ignore
+        }
+      }
       if (audioEl) {
         audioEl.pause();
         audioEl.currentTime = 0;
@@ -1518,16 +1853,40 @@ function initTurntable() {
   function toggleMute() {
     state.muted = !state.muted;
     if (audioEl) audioEl.muted = state.muted;
+    if (ytPlayer) {
+      try {
+        if (state.muted && typeof ytPlayer.mute === "function") ytPlayer.mute();
+        if (!state.muted && typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+      } catch {
+        // ignore
+      }
+    }
     updateLabels();
   }
 
   function seekToRatio(ratio) {
-    if (!audioEl) return;
     const clamped = Math.min(1, Math.max(0, ratio));
-    const duration = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 30;
-    syncAudioSource(false);
-    audioEl.currentTime = clamped * duration;
+    const duration =
+      state.sourceMode === "apple"
+        ? audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0
+          ? audioEl.duration
+          : 30
+        : state.duration || getActiveTrack().durationHint || 240;
+    const targetSec = clamped * duration;
+
     if (!state.hasVinyl) state.hasVinyl = true;
+    state.currentTime = targetSec;
+
+    if (state.sourceMode === "youtube" && ytPlayer && typeof ytPlayer.seekTo === "function") {
+      try {
+        ytPlayer.seekTo(targetSec, true);
+      } catch {
+        // ignore
+      }
+    } else if (audioEl) {
+      syncAudioSource(false);
+      audioEl.currentTime = targetSec;
+    }
     syncProgressUI();
     renderShelf();
   }
@@ -1549,37 +1908,44 @@ function initTurntable() {
       }
     });
     progressBar.addEventListener("keydown", (event) => {
-      if (!audioEl) return;
-      const duration = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 30;
+      const duration = state.duration || 30;
+      const step = state.sourceMode === "youtube" ? 10 : 3;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        seekToRatio((audioEl.currentTime - 3) / duration);
+        seekToRatio((state.currentTime - step) / duration);
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        seekToRatio((audioEl.currentTime + 3) / duration);
+        seekToRatio((state.currentTime + step) / duration);
       }
     });
   }
 
   if (audioEl) {
-    audioEl.addEventListener("timeupdate", syncProgressUI);
-    audioEl.addEventListener("loadedmetadata", syncProgressUI);
+    audioEl.addEventListener("timeupdate", () => {
+      if (state.sourceMode === "apple") syncProgressUI();
+    });
+    audioEl.addEventListener("loadedmetadata", () => {
+      if (state.sourceMode === "apple") syncProgressUI();
+    });
     audioEl.addEventListener("playing", () => {
-      state.noticeKey = "";
-      updateLabels();
+      if (state.sourceMode === "apple" && state.noticeKey === "loading") {
+        state.noticeKey = "";
+        updateLabels();
+      }
     });
     audioEl.addEventListener("ended", () => {
-      state.playing = false;
-      state.noticeKey = "";
-      audioEl.currentTime = 0;
-      updateLabels();
+      if (state.sourceMode === "apple") handleTrackEnded();
     });
     audioEl.addEventListener("error", () => {
-      state.noticeKey = "audioError";
-      updateLabels();
+      if (state.sourceMode === "apple") {
+        state.noticeKey = "audioError";
+        updateLabels();
+      }
     });
   }
 
+  state.duration = getActiveTrack().durationHint || 257;
+  state.activeYoutubeId = getActiveTrack().youtubeIds?.[0] || "";
   applyVinylArtwork();
   syncAudioSource(true);
 
@@ -1688,13 +2054,13 @@ function initTurntable() {
     beogram.vinylGroup.visible = state.vinylDrop > 0.02;
     beogram.vinylGroup.position.y = (1 - state.vinylDrop) * 0.24;
 
-    // 3. Linear tangential arm carriage glide synchronized with real audio progress
-    if (state.playing && (!audioEl || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0)) {
-      state.playTrackProgress = (state.playTrackProgress + dt * 0.03) % 1;
-    } else if (!state.playing && (!audioEl || audioEl.currentTime === 0)) {
+    // 3. Linear tangential arm carriage glide synchronized with real audio progress (YouTube full track or Apple Music preview)
+    if (state.playing && state.duration <= 0) {
+      state.playTrackProgress = (state.playTrackProgress + dt * 0.006) % 1;
+    } else if (!state.playing && state.currentTime === 0) {
       state.playTrackProgress += (0 - state.playTrackProgress) * ease;
     }
-    const armEngaged = state.hasVinyl && (state.playing || (audioEl && audioEl.currentTime > 0));
+    const armEngaged = state.hasVinyl && (state.playing || state.currentTime > 0);
     const targetArmX = armEngaged
       ? THREE.MathUtils.lerp(ARM_PLAY_START_X, ARM_PLAY_END_X, state.playTrackProgress)
       : ARM_PARK_X;
