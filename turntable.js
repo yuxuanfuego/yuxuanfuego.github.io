@@ -18,6 +18,7 @@ const BEOGRAM_COLORS = {
 
 const LID_OPEN_ANGLE = THREE.MathUtils.degToRad(39);
 const ARM_PARK_X = 0.78;
+const ARM_ENGAGE_X = 0.40;
 const ARM_PLAY_START_X = 0.32;
 const ARM_PLAY_END_X = -0.34;
 const PLATTER_CENTER_X = -0.82;
@@ -805,6 +806,19 @@ function buildBeogram4000c(textures) {
   vinylDisc.receiveShadow = true;
   vinylGroup.add(vinylDisc);
 
+  // Luminous warm drop-zone guide ring around platter (visible while dragging a vinyl from the shelf)
+  const dropRingMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color("#d98b44"),
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const dropRingMesh = new THREE.Mesh(new THREE.RingGeometry(1.26, 1.335, 72), dropRingMat);
+  dropRingMesh.rotation.x = -Math.PI / 2;
+  dropRingMesh.position.set(PLATTER_CENTER_X, deckY + 0.042, PLATTER_CENTER_Z);
+  root.add(dropRingMesh);
+
   // 6. Iconic Jacob Jensen Twin Tangential Tonearm Carriage
   const carriageGroup = new THREE.Group();
   carriageGroup.position.set(ARM_PARK_X, 0.62, -1.24);
@@ -871,6 +885,15 @@ function buildBeogram4000c(textures) {
   const armBridge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.034, 0.08), railBlackMat);
   armBridge.position.set(-0.003, 0.006, 0.12);
   armsPivot.add(armBridge);
+
+  // Generous invisible raycast hit-box around the tangential carriage & twin arms for effortless manual needle dragging
+  const armHitMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.58, 0.36, 1.72),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  armHitMesh.position.set(0, 0.04, 0.64);
+  armHitMesh.userData.interactive = "tonearm";
+  carriageGroup.add(armHitMesh);
 
   // 7. Hinged Smoked Translucent Brown-Charcoal Acrylic Dust Cover
   const lidPivot = new THREE.Group();
@@ -957,7 +980,9 @@ function buildBeogram4000c(textures) {
     sensorGlow,
     gaugeLedMat,
     gaugeFaceMat,
-    interactiveMeshes: [rightControlDeck],
+    dropRingMat,
+    armHitMesh,
+    interactiveMeshes: [armHitMesh, rightControlDeck],
   };
 }
 
@@ -1249,7 +1274,12 @@ const TURNTABLE_COPY = {
     reset: "Reset view",
     statusPlaying: "33⅓ RPM · Playing",
     statusStandby: "Standby",
-    hint: "Drag to rotate · Click deck to play",
+    hint: "Drag a vinyl onto the platter · Drag empty space to rotate",
+    hintReady: "Drag the tonearm left onto the vinyl to start playing",
+    hintPlaying: "Drag tonearm to scrub · Drag right to park & pause",
+    dropCue: "Drop vinyl onto platter",
+    needVinylNotice: "Drag a vinyl onto the platter first",
+    readyNotice: "Vinyl loaded · Drag tonearm left to play",
     youtubeFull: "Full track · YouTube ↗",
     applePreview: "30s preview · Apple Music ↗",
     fallbackNotice: "Embed restricted · 30s preview",
@@ -1276,7 +1306,12 @@ const TURNTABLE_COPY = {
     reset: "重置视角",
     statusPlaying: "33⅓ RPM · 播放中",
     statusStandby: "待机",
-    hint: "拖拽旋转视角 · 点击唱机面板播放",
+    hint: "从左侧拖一张黑胶放到唱盘上 · 拖拽空白处旋转视角",
+    hintReady: "按住 3D 唱臂向左拖到黑胶上，松手落针播放",
+    hintPlaying: "左右拖动唱臂可移针选段 · 拖回右侧归位暂停",
+    dropCue: "松手将黑胶放上唱盘",
+    needVinylNotice: "请先从左侧拖一张黑胶放到唱盘上",
+    readyNotice: "已放上唱片 · 向左拖动唱臂放针播放",
     youtubeFull: "完整版 · YouTube ↗",
     applePreview: "30秒试听 · Apple Music ↗",
     fallbackNotice: "版权限制嵌入 · 已切换 30 秒试听",
@@ -1340,6 +1375,11 @@ function initTurntable() {
   renderer.domElement.className = "turntable-canvas";
   renderer.domElement.setAttribute("aria-label", "Interactive 3D Bang & Olufsen Beogram 4000c turntable");
   stage.appendChild(renderer.domElement);
+
+  const dropPillEl = document.createElement("div");
+  dropPillEl.className = "turntable-drop-pill";
+  dropPillEl.setAttribute("aria-hidden", "true");
+  stage.appendChild(dropPillEl);
 
   const scene = new THREE.Scene();
   scene.environment = createStudioEnvironment(renderer);
@@ -1453,6 +1493,11 @@ function initTurntable() {
     lidOpen: true,
     shelfOpen: true,
     muted: false,
+    draggingArm: false,
+    armHovered: false,
+    draggingVinyl: false,
+    vinylDropHover: false,
+    pendingStartRatio: null,
     sourceMode: "youtube", // "youtube" (full track) | "apple" (30s automatic fallback)
     activeYoutubeId: "",
     ytAttemptIdx: 0,
@@ -1580,10 +1625,20 @@ function initTurntable() {
       }
     }
     state.sourceMode = "apple";
-    state.currentTime = 0;
+    const startSec =
+      typeof state.pendingStartRatio === "number" ? Math.max(0, Math.min(29, state.pendingStartRatio * 30)) : 0;
+    state.pendingStartRatio = null;
+    state.currentTime = startSec;
     state.duration = 30;
     state.noticeKey = showNotice ? "fallbackNotice" : "loading";
-    syncAudioSource(true);
+    syncAudioSource(startSec === 0);
+    if (audioEl && startSec > 0) {
+      try {
+        audioEl.currentTime = startSec;
+      } catch {
+        // ignore if metadata not yet ready
+      }
+    }
     updateLabels();
 
     if (!audioEl) return;
@@ -1627,13 +1682,29 @@ function initTurntable() {
         ytPlayer.unMute();
       }
 
-      if (ytLoadedVideoId === vid && (resumeOnly || state.currentTime === 0) && typeof ytPlayer.playVideo === "function") {
+      const desiredSec =
+        typeof state.pendingStartRatio === "number"
+          ? Math.max(0, state.pendingStartRatio * (track.durationHint || 240))
+          : null;
+
+      if (ytLoadedVideoId === vid && desiredSec !== null && typeof ytPlayer.seekTo === "function") {
+        state.currentTime = desiredSec;
+        ytPlayer.seekTo(desiredSec, true);
+        ytPlayer.playVideo();
+      } else if (
+        ytLoadedVideoId === vid &&
+        (resumeOnly || state.currentTime === 0) &&
+        desiredSec === null &&
+        typeof ytPlayer.playVideo === "function"
+      ) {
         ytPlayer.playVideo();
       } else {
         ytLoadedVideoId = vid;
-        state.currentTime = 0;
-        ytPlayer.loadVideoById({ videoId: vid, startSeconds: 0 });
+        const startSec = desiredSec ?? 0;
+        state.currentTime = startSec;
+        ytPlayer.loadVideoById({ videoId: vid, startSeconds: startSec });
       }
+      state.pendingStartRatio = null;
     } catch {
       handleYouTubeError(token);
       return;
@@ -1808,7 +1879,7 @@ function initTurntable() {
         <span class="vinyl-sleeve-stage">
           <span class="vinyl-disc-peek" style="--disc-accent: ${album.accentColor}" aria-hidden="true"></span>
           <span class="vinyl-sleeve-jacket">
-            <img class="vinyl-sleeve-cover" src="${album.sleeveCover}" alt="${album.title} — ${artistName}" width="600" height="600" loading="lazy" />
+            <img class="vinyl-sleeve-cover" src="${album.sleeveCover}" alt="${album.title} — ${artistName}" width="600" height="600" loading="lazy" draggable="false" />
             <span class="vinyl-sleeve-badge">
               <span class="vinyl-sleeve-badge-dot" aria-hidden="true"></span>
               <span>${copy.onPlatter}</span>
@@ -1816,7 +1887,14 @@ function initTurntable() {
           </span>
         </span>
       `;
-      card.addEventListener("click", () => handleShelfSelection(idx));
+      card.addEventListener("dragstart", (event) => event.preventDefault());
+      card.addEventListener("pointerdown", (event) => beginSleeveDragOrClick(event, idx, card));
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handleShelfSelection(idx);
+        }
+      });
       stageRow.appendChild(card);
 
       const ledge = document.createElement("div");
@@ -1875,8 +1953,13 @@ function initTurntable() {
       statusDot.classList.toggle("is-lit", state.playing);
     }
     if (hintText) {
-      hintText.textContent = copy.hint;
+      hintText.textContent = state.playing
+        ? copy.hintPlaying
+        : state.hasVinyl
+          ? copy.hintReady
+          : copy.hint;
     }
+    dropPillEl.textContent = copy.dropCue;
     if (trackTitleEl) {
       trackTitleEl.textContent = getTrackDisplayTitle(track, lang);
     }
@@ -1910,12 +1993,13 @@ function initTurntable() {
     syncProgressUI();
   }
 
-  async function startPlayback(resumeOnly = false) {
+  async function startPlayback(resumeOnly = false, startRatio = null) {
     playbackToken += 1;
     const token = playbackToken;
     state.hasVinyl = true;
     state.playing = true;
     state.noticeKey = "loading";
+    state.pendingStartRatio = typeof startRatio === "number" ? Math.min(0.98, Math.max(0, startRatio)) : null;
     if (!resumeOnly) state.ytAttemptIdx = 0;
     updateLabels();
 
@@ -2000,6 +2084,162 @@ function initTurntable() {
       return;
     }
     selectAlbumAndTrack(albumIdx, 0, true);
+  }
+
+  // Physically place a dragged vinyl record onto the 3D platter (ready for the user to drag the tonearm & drop the needle!)
+  function placeVinylOnPlatter(albumIdx) {
+    playbackToken += 1;
+    clearYtTimers();
+    if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+      try {
+        ytPlayer.pauseVideo();
+      } catch {
+        // ignore
+      }
+    }
+    if (audioEl) {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+    }
+    state.albumIndex = albumIdx;
+    state.trackIndex = 0;
+    state.playing = false;
+    state.hasVinyl = true;
+    state.lidOpen = true;
+    state.ytAttemptIdx = 0;
+    state.currentTime = 0;
+    state.playTrackProgress = 0;
+    state.duration = getActiveTrack().durationHint || 240;
+    state.sourceMode = state.ytStatus === "unavailable" ? "apple" : "youtube";
+    state.activeYoutubeId = getActiveTrack().youtubeIds?.[0] || "";
+    state.vinylDrop = 0.04;
+    state.noticeKey = "readyNotice";
+    applyVinylArtwork();
+    syncAudioSource(true);
+    updateLabels();
+  }
+
+  // Tactile drag-and-drop vinyl LP from Record Shelf -> 3D Turntable Platter
+  let activeSleeveDrag = null;
+  function beginSleeveDragOrClick(event, albumIdx, cardEl) {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    if (activeSleeveDrag) return;
+
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const pointerId = event.pointerId;
+    const isTouch = event.pointerType === "touch";
+    if (!isTouch) event.preventDefault();
+    const album = VINYL_COLLECTION[albumIdx];
+    const coverSrc = album.tracks[0]?.labelCover || album.sleeveCover;
+
+    let startedDrag = false;
+    let cancelledForScroll = false;
+    let ghostEl = null;
+    let lastX = startX;
+
+    function isPointOverStage(clientX, clientY) {
+      const rect = stage.getBoundingClientRect();
+      return (
+        clientX >= rect.left - 12 &&
+        clientX <= rect.right + 12 &&
+        clientY >= rect.top - 12 &&
+        clientY <= rect.bottom + 12
+      );
+    }
+
+    function createGhost(clientX, clientY) {
+      const el = document.createElement("div");
+      el.className = "vinyl-drag-ghost";
+      el.style.setProperty("--disc-accent", album.accentColor);
+      el.innerHTML = `
+        <span class="vinyl-drag-ghost-label"><img src="${coverSrc}" alt="" /></span>
+        <span class="vinyl-drag-ghost-spindle"></span>
+      `;
+      el.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%)`;
+      document.body.appendChild(el);
+      return el;
+    }
+
+    function onMove(moveEvent) {
+      if (moveEvent.pointerId !== pointerId || cancelledForScroll) return;
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      const dist = Math.hypot(dx, dy);
+
+      if (!startedDrag) {
+        if (isTouch) {
+          // Allow natural horizontal/vertical scrolling on mobile unless dragging noticeably toward the turntable
+          if (dist < 14) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+            cancelledForScroll = true;
+            cleanup();
+            return;
+          }
+        } else if (dist < 8) {
+          return;
+        }
+        startedDrag = true;
+        state.draggingVinyl = true;
+        if (!state.lidOpen) {
+          state.lidOpen = true;
+          updateLabels();
+        }
+        cardEl.classList.add("is-dragging-out");
+        stage.classList.add("is-drop-ready");
+        ghostEl = createGhost(moveEvent.clientX, moveEvent.clientY);
+      }
+
+      moveEvent.preventDefault();
+      const over = isPointOverStage(moveEvent.clientX, moveEvent.clientY);
+      state.vinylDropHover = over;
+      stage.classList.toggle("is-drop-hover", over);
+      if (ghostEl) {
+        ghostEl.classList.toggle("is-over-platter", over);
+        const vx = THREE.MathUtils.clamp((moveEvent.clientX - lastX) * 0.7, -14, 14);
+        lastX = moveEvent.clientX;
+        ghostEl.style.transform = over
+          ? `translate3d(${moveEvent.clientX}px, ${moveEvent.clientY}px, 0) translate(-50%, -50%) perspective(420px) rotateX(38deg) rotateZ(${vx * 0.4}deg)`
+          : `translate3d(${moveEvent.clientX}px, ${moveEvent.clientY}px, 0) translate(-50%, -50%) rotateZ(${vx}deg)`;
+      }
+    }
+
+    function cleanup() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      activeSleeveDrag = null;
+      state.draggingVinyl = false;
+      state.vinylDropHover = false;
+      cardEl.classList.remove("is-dragging-out");
+      stage.classList.remove("is-drop-ready", "is-drop-hover");
+      if (ghostEl) {
+        ghostEl.remove();
+        ghostEl = null;
+      }
+    }
+
+    function onUp(upEvent) {
+      if (upEvent.pointerId !== pointerId) return;
+      const wasDrag = startedDrag;
+      const droppedOnStage = wasDrag && isPointOverStage(upEvent.clientX, upEvent.clientY);
+      cleanup();
+      if (droppedOnStage) {
+        placeVinylOnPlatter(albumIdx);
+      } else if (!wasDrag && !cancelledForScroll) {
+        handleShelfSelection(albumIdx);
+      }
+    }
+
+    function onCancel(cancelEvent) {
+      if (cancelEvent.pointerId !== pointerId) return;
+      cleanup();
+    }
+
+    activeSleeveDrag = { pointerId };
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
   }
 
   function toggleVinyl() {
@@ -2134,49 +2374,175 @@ function initTurntable() {
   applyVinylArtwork();
   syncAudioSource(true);
 
-  // Smooth custom spherical drag orbit + click-on-deck play/pause raycasting
+  // Smooth custom spherical drag orbit + manual 3D tangential tonearm dragging + click-on-deck raycasting
   const raycaster = new THREE.Raycaster();
   const pointerDownPos = new THREE.Vector2();
+  const armDragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.62);
+  const armPlaneHit = new THREE.Vector3();
+  let canvasDragMode = null; // "arm" | "orbit" | null
+  let activePointerId = null;
+  let armGrabOffsetX = 0;
+
+  function getPointerNdc(event) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    return new THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    );
+  }
+
+  function updateCanvasHoverCursor(event) {
+    if (canvasDragMode || state.draggingVinyl) return;
+    raycaster.setFromCamera(getPointerNdc(event), camera);
+    const hits = raycaster.intersectObjects(beogram.interactiveMeshes, false);
+    const topTarget = hits[0]?.object.userData.interactive ?? null;
+    state.armHovered = topTarget === "tonearm";
+    stage.classList.toggle("is-arm-hover", topTarget === "tonearm");
+    stage.classList.toggle("is-deck-hover", topTarget === "control-deck");
+  }
 
   renderer.domElement.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 && event.pointerType === "mouse") return;
+    pointerDownPos.set(event.clientX, event.clientY);
+    activePointerId = event.pointerId;
+
+    raycaster.setFromCamera(getPointerNdc(event), camera);
+    const hits = raycaster.intersectObjects(beogram.interactiveMeshes, false);
+    const hitKind = hits[0]?.object.userData.interactive ?? null;
+
+    if (hitKind === "tonearm") {
+      canvasDragMode = "arm";
+      state.draggingArm = true;
+      stage.classList.add("is-arm-dragging");
+      stage.classList.remove("is-arm-hover", "is-deck-hover");
+      if (raycaster.ray.intersectPlane(armDragPlane, armPlaneHit)) {
+        armGrabOffsetX = state.armX - armPlaneHit.x;
+      } else {
+        armGrabOffsetX = 0;
+      }
+      renderer.domElement.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      return;
+    }
+
+    canvasDragMode = "orbit";
     orbit.dragging = true;
     orbit.pointerId = event.pointerId;
     orbit.lastX = event.clientX;
     orbit.lastY = event.clientY;
-    pointerDownPos.set(event.clientX, event.clientY);
+    stage.classList.add("is-orbiting");
     renderer.domElement.setPointerCapture(event.pointerId);
   });
 
   renderer.domElement.addEventListener("pointermove", (event) => {
-    if (!orbit.dragging || event.pointerId !== orbit.pointerId) return;
-    const dx = event.clientX - orbit.lastX;
-    const dy = event.clientY - orbit.lastY;
-    orbit.lastX = event.clientX;
-    orbit.lastY = event.clientY;
-    orbit.targetTheta -= dx * 0.0075;
-    orbit.targetPhi = THREE.MathUtils.clamp(
-      orbit.targetPhi - dy * 0.006,
-      THREE.MathUtils.degToRad(18),
-      THREE.MathUtils.degToRad(81)
-    );
+    if (!canvasDragMode) {
+      updateCanvasHoverCursor(event);
+      return;
+    }
+    if (event.pointerId !== activePointerId) return;
+
+    if (canvasDragMode === "arm") {
+      raycaster.setFromCamera(getPointerNdc(event), camera);
+      if (raycaster.ray.intersectPlane(armDragPlane, armPlaneHit)) {
+        const nextX = THREE.MathUtils.clamp(armPlaneHit.x + armGrabOffsetX, ARM_PLAY_END_X, ARM_PARK_X);
+        state.armX = nextX;
+        if (state.hasVinyl && nextX <= ARM_ENGAGE_X) {
+          const ratio = THREE.MathUtils.clamp(
+            (ARM_PLAY_START_X - nextX) / (ARM_PLAY_START_X - ARM_PLAY_END_X),
+            0,
+            1
+          );
+          const dur =
+            state.sourceMode === "apple"
+              ? audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0
+                ? audioEl.duration
+                : 30
+              : state.duration || getActiveTrack().durationHint || 240;
+          state.playTrackProgress = ratio;
+          state.currentTime = ratio * dur;
+          if (progressFill) progressFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+          if (timeText) timeText.textContent = `${formatTrackTime(state.currentTime)} / ${formatTrackTime(dur)}`;
+        }
+      }
+      return;
+    }
+
+    if (canvasDragMode === "orbit" && orbit.dragging) {
+      const dx = event.clientX - orbit.lastX;
+      const dy = event.clientY - orbit.lastY;
+      orbit.lastX = event.clientX;
+      orbit.lastY = event.clientY;
+      orbit.targetTheta -= dx * 0.0075;
+      orbit.targetPhi = THREE.MathUtils.clamp(
+        orbit.targetPhi - dy * 0.006,
+        THREE.MathUtils.degToRad(18),
+        THREE.MathUtils.degToRad(81)
+      );
+    }
+  });
+
+  renderer.domElement.addEventListener("pointerleave", () => {
+    state.armHovered = false;
+    stage.classList.remove("is-arm-hover", "is-deck-hover");
   });
 
   function endDrag(event) {
-    if (!orbit.dragging || event.pointerId !== orbit.pointerId) return;
+    if (!canvasDragMode || event.pointerId !== activePointerId) return;
+    const mode = canvasDragMode;
+    canvasDragMode = null;
+    activePointerId = null;
     orbit.dragging = false;
     orbit.pointerId = null;
+    stage.classList.remove("is-orbiting", "is-arm-dragging");
     if (renderer.domElement.hasPointerCapture(event.pointerId)) {
       renderer.domElement.releasePointerCapture(event.pointerId);
     }
+
+    if (mode === "arm") {
+      state.draggingArm = false;
+      const moved = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
+      // Simple tap on the tonearm toggles playback if a vinyl is already on the platter
+      if (moved <= 6) {
+        if (state.hasVinyl) {
+          togglePlay();
+        } else {
+          state.noticeKey = "needVinylNotice";
+          updateLabels();
+        }
+        return;
+      }
+
+      if (state.armX <= ARM_ENGAGE_X) {
+        if (!state.hasVinyl) {
+          // Authentic Beogram 4000 optical detector: refuses to drop needle onto bare aluminum platter
+          state.noticeKey = "needVinylNotice";
+          updateLabels();
+          return;
+        }
+        const rawRatio = THREE.MathUtils.clamp(
+          (ARM_PLAY_START_X - state.armX) / (ARM_PLAY_START_X - ARM_PLAY_END_X),
+          0,
+          0.96
+        );
+        const startRatio = rawRatio < 0.05 ? 0 : rawRatio;
+        if (state.playing) {
+          seekToRatio(startRatio);
+        } else {
+          startPlayback(false, startRatio);
+        }
+      } else {
+        // Dragged back to right park zone -> pause & park
+        state.currentTime = 0;
+        state.playTrackProgress = 0;
+        if (audioEl) audioEl.currentTime = 0;
+        pausePlayback();
+      }
+      return;
+    }
+
     const moved = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
     if (moved > 6) return;
-    const rect = renderer.domElement.getBoundingClientRect();
-    const ndc = new THREE.Vector2(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1
-    );
-    raycaster.setFromCamera(ndc, camera);
+    raycaster.setFromCamera(getPointerNdc(event), camera);
     const hits = raycaster.intersectObjects(beogram.interactiveMeshes, false);
     if (hits.length > 0 && hits[0].object.userData.interactive === "control-deck") {
       togglePlay();
@@ -2226,6 +2592,7 @@ function initTurntable() {
     }
 
     const dt = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.elapsedTime;
     const ease = 1 - Math.exp(-6.5 * dt);
 
     // 1. Platter spin-up / spin-down inertia
@@ -2233,35 +2600,64 @@ function initTurntable() {
     state.platterSpeed += (targetSpeed - state.platterSpeed) * (1 - Math.exp(-3.4 * dt));
     beogram.platterGroup.rotation.y -= state.platterSpeed * dt;
 
-    // 2. Smooth vinyl drop-in visibility
+    // 2. Smooth vinyl drop-in visibility + drop-zone platter highlight ring
     const targetDrop = state.hasVinyl ? 1 : 0;
     state.vinylDrop += (targetDrop - state.vinylDrop) * (1 - Math.exp(-9 * dt));
     beogram.vinylGroup.visible = state.vinylDrop > 0.02;
     beogram.vinylGroup.position.y = (1 - state.vinylDrop) * 0.24;
 
-    // 3. Linear tangential arm carriage glide synchronized with real audio progress (YouTube full track or Apple Music preview)
-    if (state.playing && state.duration <= 0) {
-      state.playTrackProgress = (state.playTrackProgress + dt * 0.006) % 1;
-    } else if (!state.playing && state.currentTime === 0) {
-      state.playTrackProgress += (0 - state.playTrackProgress) * ease;
-    }
-    const armEngaged = state.hasVinyl && (state.playing || state.currentTime > 0);
-    const targetArmX = armEngaged
-      ? THREE.MathUtils.lerp(ARM_PLAY_START_X, ARM_PLAY_END_X, state.playTrackProgress)
-      : ARM_PARK_X;
-    state.armX += (targetArmX - state.armX) * (1 - Math.exp(-4.2 * dt));
-    beogram.carriageGroup.position.x = state.armX;
+    const targetDropRingOpacity = state.draggingVinyl
+      ? state.vinylDropHover
+        ? 0.88
+        : 0.42 + Math.sin(elapsed * 5.2) * 0.14
+      : 0;
+    beogram.dropRingMat.opacity += (targetDropRingOpacity - beogram.dropRingMat.opacity) * (1 - Math.exp(-10 * dt));
 
-    // Lower stylus gently only once carriage is over the record
-    const armOverRecord = Math.abs(state.armX - targetArmX) < 0.08 && state.playing;
-    const targetPitch = armOverRecord ? THREE.MathUtils.degToRad(2.6) : 0;
-    state.armPitch += (targetPitch - state.armPitch) * ease;
+    // 3. Linear tangential arm carriage glide (manual fingertip drag OR synchronized with real audio progress)
+    if (state.draggingArm) {
+      beogram.carriageGroup.position.x += (state.armX - beogram.carriageGroup.position.x) * (1 - Math.exp(-26 * dt));
+    } else {
+      if (state.playing && state.duration <= 0) {
+        state.playTrackProgress = (state.playTrackProgress + dt * 0.006) % 1;
+      } else if (!state.playing && state.currentTime === 0) {
+        state.playTrackProgress += (0 - state.playTrackProgress) * ease;
+      }
+      const armEngaged = state.hasVinyl && (state.playing || state.currentTime > 0);
+      const targetArmX = armEngaged
+        ? THREE.MathUtils.lerp(ARM_PLAY_START_X, ARM_PLAY_END_X, state.playTrackProgress)
+        : ARM_PARK_X;
+      state.armX += (targetArmX - state.armX) * (1 - Math.exp(-4.2 * dt));
+      beogram.carriageGroup.position.x = state.armX;
+    }
+
+    // Lift tonearm gently while dragging manually; lower stylus gently onto groove when playing
+    const armOverRecord = !state.draggingArm && state.hasVinyl && state.playing && state.armX <= ARM_ENGAGE_X;
+    const targetPitch = state.draggingArm
+      ? THREE.MathUtils.degToRad(-4.2)
+      : armOverRecord
+        ? THREE.MathUtils.degToRad(2.6)
+        : 0;
+    state.armPitch += (targetPitch - state.armPitch) * (1 - Math.exp(-10 * dt));
     beogram.armsPivot.rotation.x = state.armPitch;
 
-    // 4. Illuminated optical sensor LED & gauge glow
-    const targetSensorIntensity = state.playing ? 2.4 : 0.75;
+    // 4. Illuminated optical sensor LED & gauge glow (pulses gently to invite dragging tonearm when vinyl is ready!)
+    const waitingForNeedle = state.hasVinyl && !state.playing && !state.draggingArm;
+    const targetSensorIntensity = state.playing
+      ? 2.4
+      : state.draggingArm || state.armHovered
+        ? 2.8
+        : waitingForNeedle
+          ? 1.35 + Math.sin(elapsed * 4.4) * 0.6
+          : 0.75;
     beogram.sensorLedMat.emissiveIntensity += (targetSensorIntensity - beogram.sensorLedMat.emissiveIntensity) * ease;
-    beogram.sensorGlow.intensity += ((state.playing ? 0.45 : 0.12) - beogram.sensorGlow.intensity) * ease;
+    const targetGlow = state.playing
+      ? 0.45
+      : state.draggingArm || state.armHovered
+        ? 0.55
+        : waitingForNeedle
+          ? 0.28
+          : 0.12;
+    beogram.sensorGlow.intensity += (targetGlow - beogram.sensorGlow.intensity) * ease;
     beogram.gaugeLedMat.emissiveIntensity += ((state.playing ? 2.0 : 0.35) - beogram.gaugeLedMat.emissiveIntensity) * ease;
     beogram.gaugeFaceMat.emissiveIntensity += ((state.playing ? 0.62 : 0.22) - beogram.gaugeFaceMat.emissiveIntensity) * ease;
 

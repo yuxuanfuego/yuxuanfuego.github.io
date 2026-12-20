@@ -391,6 +391,7 @@ h2 {
 }
 
 .turntable-stage {
+  position: relative;
   width: 100%;
   min-width: 0;
   overflow: hidden;
@@ -399,10 +400,58 @@ h2 {
   max-height: 36rem;
   cursor: grab;
   touch-action: pan-y;
+  transition: outline-color 180ms ease, background-color 220ms ease;
 }
 
-.turntable-stage:active {
+.turntable-stage.is-orbiting {
   cursor: grabbing;
+}
+
+.turntable-stage.is-arm-hover {
+  cursor: grab;
+}
+
+.turntable-stage.is-arm-dragging {
+  cursor: ew-resize;
+}
+
+.turntable-stage.is-deck-hover {
+  cursor: pointer;
+}
+
+.turntable-stage.is-drop-ready {
+  background: radial-gradient(circle at 46% 52%, rgba(184, 118, 52, 0.08) 0%, transparent 62%);
+}
+
+.turntable-stage.is-drop-hover {
+  background: radial-gradient(circle at 46% 52%, rgba(184, 118, 52, 0.16) 0%, transparent 65%);
+}
+
+.turntable-drop-pill {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  padding: 0.28rem 0.78rem;
+  border: 1px solid rgba(108, 58, 29, 0.28);
+  background: rgba(247, 247, 247, 0.92);
+  color: #5a2e16;
+  font-size: 0.84rem;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+  z-index: 4;
+}
+
+.turntable-stage.is-drop-ready .turntable-drop-pill {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.turntable-stage.is-drop-hover .turntable-drop-pill {
+  border-color: #6c3a1d;
+  background: rgba(255, 252, 247, 0.98);
 }
 
 .turntable-canvas {
@@ -412,7 +461,7 @@ h2 {
 }
 
 .turntable-hint {
-  margin: -0.6rem 0 0;
+  margin: 0.2rem 0 0;
   color: var(--muted);
   font-size: 0.88rem;
   text-align: right;
@@ -768,13 +817,38 @@ html[lang="zh"] .vinyl-rack-heading {
 .vinyl-rack-tiers {
   display: flex;
   flex-direction: column;
-  gap: 1.7rem;
-  padding-bottom: 0.4rem;
+  gap: 1.65rem;
+  max-height: clamp(27.5rem, 58vh, 36.5rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  padding: 0.25rem 0.45rem 0.9rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: #c8c1b6 transparent;
+}
+
+.vinyl-rack-tiers::-webkit-scrollbar {
+  width: 5px;
+}
+
+.vinyl-rack-tiers::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vinyl-rack-tiers::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #ccc6bc;
+}
+
+.vinyl-rack-tiers:hover::-webkit-scrollbar-thumb {
+  background: #8a5634;
 }
 
 .vinyl-tier {
   width: 100%;
   min-width: 0;
+  scroll-snap-align: start;
 }
 
 .vinyl-tier-stage-row {
@@ -789,9 +863,95 @@ html[lang="zh"] .vinyl-rack-heading {
   border: 0;
   background: none;
   text-align: left;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   font-family: inherit;
   color: inherit;
+}
+
+.vinyl-sleeve-card:active {
+  cursor: grabbing;
+}
+
+.vinyl-sleeve-card.is-dragging-out .vinyl-disc-peek {
+  opacity: 0.16;
+  transform: translateX(30%);
+}
+
+/* Floating tactile 12" vinyl disc while dragging from shelf to 3D platter */
+.vinyl-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999;
+  will-change: transform;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(circle at center, #141415 0 4.5%, transparent 4.5% 33%, #0b0b0c 33.5% 100%),
+    repeating-radial-gradient(circle at center, rgba(255, 255, 255, 0.065) 0 1px, transparent 1px 3px);
+  box-shadow:
+    0 20px 36px rgba(18, 12, 8, 0.34),
+    0 4px 10px rgba(18, 12, 8, 0.22);
+  transition: width 160ms ease, height 160ms ease, opacity 160ms ease;
+}
+
+.vinyl-drag-ghost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 30deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.18) 38deg,
+    transparent 76deg,
+    transparent 185deg,
+    rgba(255, 255, 255, 0.14) 222deg,
+    transparent 260deg
+  );
+}
+
+.vinyl-drag-ghost-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border: 2px solid var(--disc-accent, #8a4f2c);
+  background: #ece7dd;
+}
+
+.vinyl-drag-ghost-label img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vinyl-drag-ghost-spindle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #141415;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.vinyl-drag-ghost.is-over-platter {
+  width: 136px;
+  height: 136px;
 }
 
 .vinyl-sleeve-stage {
@@ -887,6 +1047,9 @@ html[lang="zh"] .vinyl-rack-heading {
   height: 100%;
   display: block;
   object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .vinyl-sleeve-badge {
@@ -1031,13 +1194,28 @@ html[lang="zh"] .vinyl-rack-heading {
   }
 
   .vinyl-rack-tiers {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.4rem 1.4rem;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    gap: 1.25rem;
+    padding: 0.25rem 0.2rem 0.75rem;
+  }
+
+  .vinyl-tier {
+    flex: 0 0 clamp(8.2rem, 42vw, 10.6rem);
+    scroll-snap-align: start;
   }
 
   .vinyl-tier-stage-row {
     padding: 0.3rem 14% 0 0.15rem;
+  }
+
+  .vinyl-sleeve-card {
+    touch-action: pan-x;
   }
 }
 
