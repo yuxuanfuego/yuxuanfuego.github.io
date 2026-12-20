@@ -408,49 +408,74 @@ function createVinylTextures() {
     rCtx.stroke();
   }
 
-  // Minimalist warm cream gallery record label matching homepage typography
-  ctx.fillStyle = "#ece7dd";
-  ctx.beginPath();
-  ctx.arc(cx, cy, 166, 0, Math.PI * 2);
-  ctx.fill();
+  function drawCenterLabel(img, accentColor = "#8a4f2c", fallbackTitle = "FIRST LOVE") {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 166, 0, Math.PI * 2);
+    ctx.clip();
 
-  rCtx.fillStyle = "#b8b8b8";
-  rCtx.beginPath();
-  rCtx.arc(cx, cy, 166, 0, Math.PI * 2);
-  rCtx.fill();
+    if (img && img.complete && img.naturalWidth > 0) {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - side) / 2;
+      const sy = (img.naturalHeight - side) / 2;
+      ctx.drawImage(img, sx, sy, side, side, cx - 168, cy - 168, 336, 336);
+      // Subtle warm analog paper print tint so bright covers integrate naturally under studio lighting
+      ctx.fillStyle = "rgba(24, 20, 16, 0.08)";
+      ctx.fillRect(cx - 168, cy - 168, 336, 336);
+    } else {
+      ctx.fillStyle = "#ece7dd";
+      ctx.fillRect(cx - 168, cy - 168, 336, 336);
+      ctx.fillStyle = "#171717";
+      ctx.textAlign = "center";
+      ctx.font = "500 22px Georgia, serif";
+      ctx.fillText(fallbackTitle, cx, cy - 42);
+      ctx.font = '400 15px "Helvetica Neue", Arial, sans-serif';
+      ctx.fillStyle = "#5f5a52";
+      ctx.fillText("SIDE A  ·  33⅓ RPM", cx, cy + 68);
+    }
+    ctx.restore();
 
-  ctx.strokeStyle = "#8a4f2c";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 152, 0, Math.PI * 2);
-  ctx.stroke();
+    // Crisp outer label border + subtle inner pressing ring
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 164, 0, Math.PI * 2);
+    ctx.stroke();
 
-  ctx.strokeStyle = "rgba(23, 23, 23, 0.25)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 114, 0, Math.PI * 2);
-  ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+    ctx.stroke();
 
-  ctx.fillStyle = "#171717";
-  ctx.textAlign = "center";
-  ctx.font = '500 22px Georgia, serif';
-  ctx.fillText("GYMNOPÉDIE", cx, cy - 58);
-  ctx.font = '400 15px "Helvetica Neue", Arial, sans-serif';
-  ctx.fillStyle = "#5f5a52";
-  ctx.fillText("SIDE A  ·  33⅓ RPM", cx, cy + 72);
-  ctx.fillText("SHANGHAI  ·  2026", cx, cy + 96);
+    // Matte label roughness region
+    rCtx.fillStyle = "#b4b4b4";
+    rCtx.beginPath();
+    rCtx.arc(cx, cy, 166, 0, Math.PI * 2);
+    rCtx.fill();
 
-  // Tiny center spindle hole
-  ctx.fillStyle = "#151414";
-  ctx.beginPath();
-  ctx.arc(cx, cy, 15, 0, Math.PI * 2);
-  ctx.fill();
+    // Tiny center spindle hole
+    ctx.fillStyle = "#151414";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawCenterLabel(null);
 
   const map = new THREE.CanvasTexture(colorCanvas);
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
-  return { map, roughnessMap };
+
+  return {
+    map,
+    roughnessMap,
+    updateLabel(img, accentColor, fallbackTitle) {
+      drawCenterLabel(img, accentColor, fallbackTitle);
+      map.needsUpdate = true;
+    },
+  };
 }
 
 function buildBeogram4000c(textures) {
@@ -936,178 +961,91 @@ function buildBeogram4000c(textures) {
   };
 }
 
-class VinylAudioEngine {
-  constructor() {
-    this.ctx = null;
-    this.masterGain = null;
-    this.crackleGain = null;
-    this.musicGain = null;
-    this.stepTimer = null;
-    this.stepIndex = 0;
-    this.active = false;
-  }
+const VINYL_COLLECTION = [
+  {
+    id: "first-love",
+    title: "First Love",
+    artist: { en: "Utada Hikaru", zh: "宇多田光" },
+    year: "1999",
+    sleeveCover: "assets/first-love-cover.jpg",
+    accentColor: "#788aa6",
+    tracks: [
+      {
+        title: "Automatic",
+        labelCover: "assets/automatic-cover.jpg",
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fc/e4/4d/fce44d31-8347-fc2a-5b34-0fda0b7b14c2/mzaf_6410928549198808418.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/automatic-remastered-2014/1440763349?i=1440763351",
+      },
+      {
+        title: "First Love",
+        labelCover: "assets/first-love-cover.jpg",
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d0/b8/23/d0b823d5-e55b-6ee8-c1ec-2c91fd43aba3/mzaf_706648209162590351.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/first-love-remastered-2014/1440763349?i=1440763358",
+      },
+      {
+        title: "time will tell",
+        labelCover: "assets/automatic-cover.jpg",
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4c/57/1c/4c571c0b-0a58-d442-1dd3-fddbb4639584/mzaf_13279449789311515342.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/album/time-will-tell-remastered-2014/1440763349?i=1440763601",
+      },
+    ],
+  },
+  {
+    id: "quiet-emotion",
+    title: "Quiet Emotion",
+    artist: { en: "Naoko Gushima", zh: "具岛直子" },
+    year: "1997",
+    sleeveCover: "assets/quiet-emotion-cover.jpg",
+    accentColor: "#b87634",
+    tracks: [
+      {
+        title: "Tell Me Oh Mama",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1f/3e/bb/1f3ebb35-0c96-2146-7061-1e1c755315c8/mzaf_900168299437954021.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/tell-me-oh-mama/720376672?i=720376738",
+      },
+      {
+        title: "予感",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e3/f2/20/e3f220c2-e3aa-7b7c-a183-4d99dfa97e7c/mzaf_15138239877044734935.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/%E4%BA%88%E6%84%9F/720376672?i=720376739",
+      },
+      {
+        title: "Sunday",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c2/ee/71/c2ee7109-d726-8541-7014-123b95077fc8/mzaf_181812449764373683.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/sunday/720376672?i=720376741",
+      },
+      {
+        title: "まどろみ",
+        labelCover: "assets/quiet-emotion-cover.jpg",
+        previewUrl:
+          "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a2/1b/11/a21b110b-b958-e338-23a1-cdd48a6f7af3/mzaf_12250609564536157702.plus.aac.p.m4a",
+        appleMusicUrl:
+          "https://music.apple.com/jp/album/%E3%81%BE%E3%81%A9%E3%82%8D%E3%81%BF/720376672?i=720376743",
+      },
+    ],
+  },
+];
 
-  ensureContext() {
-    if (this.ctx) return true;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return false;
-
-    this.ctx = new AudioCtx();
-    this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.value = 0;
-    this.masterGain.connect(this.ctx.destination);
-
-    // Subtle warm low-pass master tone filter (like an analog warm hi-fi stage)
-    const toneFilter = this.ctx.createBiquadFilter();
-    toneFilter.type = "lowpass";
-    toneFilter.frequency.value = 2400;
-    toneFilter.Q.value = 0.6;
-    toneFilter.connect(this.masterGain);
-
-    // Procedural gentle room reverb
-    const convolver = this.ctx.createConvolver();
-    const irLength = this.ctx.sampleRate * 2.2;
-    const irBuffer = this.ctx.createBuffer(2, irLength, this.ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const data = irBuffer.getChannelData(ch);
-      for (let i = 0; i < irLength; i++) {
-        const decay = Math.pow(1 - i / irLength, 2.8);
-        data[i] = (Math.random() * 2 - 1) * decay * 0.25;
-      }
-    }
-    convolver.buffer = irBuffer;
-
-    const wetGain = this.ctx.createGain();
-    wetGain.gain.value = 0.32;
-    convolver.connect(wetGain);
-    wetGain.connect(toneFilter);
-
-    this.musicGain = this.ctx.createGain();
-    this.musicGain.gain.value = 0.55;
-    this.musicGain.connect(toneFilter);
-    this.musicGain.connect(convolver);
-
-    // Subtle warm vinyl surface hiss + delicate rare micro-pops
-    const noiseLen = this.ctx.sampleRate * 4;
-    const noiseBuf = this.ctx.createBuffer(1, noiseLen, this.ctx.sampleRate);
-    const data = noiseBuf.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < noiseLen; i++) {
-      const white = Math.random() * 2 - 1;
-      last = (last + 0.04 * white) / 1.04;
-      let sample = last * 0.16;
-      if (Math.random() > 0.99965) {
-        sample += (Math.random() * 2 - 1) * 0.28;
-      }
-      data[i] = sample;
-    }
-
-    const noiseSrc = this.ctx.createBufferSource();
-    noiseSrc.buffer = noiseBuf;
-    noiseSrc.loop = true;
-
-    const noiseFilter = this.ctx.createBiquadFilter();
-    noiseFilter.type = "bandpass";
-    noiseFilter.frequency.value = 1450;
-    noiseFilter.Q.value = 0.7;
-
-    this.crackleGain = this.ctx.createGain();
-    this.crackleGain.gain.value = 0.055;
-    noiseSrc.connect(noiseFilter);
-    noiseFilter.connect(this.crackleGain);
-    this.crackleGain.connect(this.masterGain);
-    noiseSrc.start();
-
-    return true;
-  }
-
-  playVoice(freq, startTime, duration, volume) {
-    if (!this.ctx || !this.musicGain) return;
-    const osc = this.ctx.createOscillator();
-    const overtone = this.ctx.createOscillator();
-    const env = this.ctx.createGain();
-
-    // Slight natural analog pitch warmth
-    const drift = (Math.random() - 0.5) * 0.4;
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq + drift, startTime);
-
-    overtone.type = "sine";
-    overtone.frequency.setValueAtTime((freq + drift) * 2, startTime);
-
-    const overtoneGain = this.ctx.createGain();
-    overtoneGain.gain.value = 0.14;
-
-    env.gain.setValueAtTime(0.0001, startTime);
-    env.gain.linearRampToValueAtTime(volume, startTime + 0.12);
-    env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    osc.connect(env);
-    overtone.connect(overtoneGain);
-    overtoneGain.connect(env);
-    env.connect(this.musicGain);
-
-    osc.start(startTime);
-    overtone.start(startTime);
-    osc.stop(startTime + duration + 0.05);
-    overtone.stop(startTime + duration + 0.05);
-  }
-
-  scheduleChord() {
-    if (!this.active || !this.ctx) return;
-    // Slow warm Satie-inspired progression: Gmaj7 -> Dmaj7 -> Gmaj7 -> Dmaj7 -> F#m7 -> Bm7 -> Em7 -> A9sus4
-    const chords = [
-      { bass: 98.0, notes: [246.94, 293.66, 369.99, 440.0], melody: 739.99 },
-      { bass: 73.42, notes: [220.0, 277.18, 329.63, 369.99], melody: 659.25 },
-      { bass: 98.0, notes: [246.94, 293.66, 369.99, 493.88], melody: 587.33 },
-      { bass: 73.42, notes: [220.0, 277.18, 369.99, 440.0], melody: 554.37 },
-      { bass: 92.5, notes: [220.0, 277.18, 329.63, 369.99], melody: 493.88 },
-      { bass: 123.47, notes: [246.94, 293.66, 369.99, 440.0], melody: 587.33 },
-      { bass: 82.41, notes: [196.0, 246.94, 293.66, 329.63], melody: 493.88 },
-      { bass: 110.0, notes: [220.0, 293.66, 329.63, 392.0], melody: 440.0 },
-    ];
-
-    const chord = chords[this.stepIndex % chords.length];
-    this.stepIndex += 1;
-
-    const now = this.ctx.currentTime + 0.04;
-    this.playVoice(chord.bass, now, 3.4, 0.16);
-    chord.notes.forEach((freq, idx) => {
-      this.playVoice(freq, now + 0.65 + idx * 0.045, 2.7, 0.065);
-    });
-    if (this.stepIndex % 2 === 1) {
-      this.playVoice(chord.melody, now + 1.55, 2.2, 0.048);
-    }
-  }
-
-  start() {
-    if (!this.ensureContext()) return;
-    if (this.ctx.state === "suspended") {
-      this.ctx.resume();
-    }
-    this.active = true;
-    const now = this.ctx.currentTime;
-    this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setTargetAtTime(0.45, now, 0.35);
-
-    if (!this.stepTimer) {
-      this.scheduleChord();
-      this.stepTimer = window.setInterval(() => this.scheduleChord(), 3200);
-    }
-  }
-
-  stop() {
-    this.active = false;
-    if (this.stepTimer) {
-      window.clearInterval(this.stepTimer);
-      this.stepTimer = null;
-    }
-    if (this.ctx && this.masterGain) {
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(0, now, 0.2);
-    }
-  }
+function formatTrackTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
 const TURNTABLE_COPY = {
@@ -1118,14 +1056,20 @@ const TURNTABLE_COPY = {
     vinylOff: "Vinyl: Off",
     lidOpen: "Lid: Open",
     lidClosed: "Lid: Closed",
-    soundOn: "Sound: On",
-    soundOff: "Sound: Off",
+    audioOn: "Audio: On",
+    audioMuted: "Audio: Muted",
     reset: "Reset view",
     statusPlaying: "33⅓ RPM · Playing",
     statusStandby: "Standby",
     hint: "Drag to rotate · Click deck to play",
+    applePreview: "Preview · Apple Music ↗",
+    loading: "Loading…",
+    audioError: "Preview unavailable",
+    onPlatter: "On platter",
     canvasAria: "Interactive 3D Bang & Olufsen Beogram 4000c turntable",
     controlsAria: "Turntable controls",
+    progressAria: "Playback progress",
+    tracksAria: "Album preview tracks",
     fallback: "Interactive 3D view requires WebGL.",
   },
   zh: {
@@ -1135,14 +1079,20 @@ const TURNTABLE_COPY = {
     vinylOff: "黑胶：裸盘",
     lidOpen: "防尘盖：开",
     lidClosed: "防尘盖：关",
-    soundOn: "声音：开",
-    soundOff: "声音：关",
+    audioOn: "声音：开",
+    audioMuted: "声音：静音",
     reset: "重置视角",
     statusPlaying: "33⅓ RPM · 播放中",
     statusStandby: "待机",
     hint: "拖拽旋转视角 · 点击唱机面板播放",
+    applePreview: "试听 · Apple Music ↗",
+    loading: "加载中…",
+    audioError: "试听暂不可用",
+    onPlatter: "唱盘中",
     canvasAria: "可交互 3D Bang & Olufsen Beogram 4000c 黑胶唱片机",
     controlsAria: "唱片机控制按钮",
+    progressAria: "播放进度",
+    tracksAria: "专辑试听曲目",
     fallback: "当前浏览器不支持 WebGL 3D 视图。",
   },
 };
@@ -1154,11 +1104,23 @@ function initTurntable() {
   const btnPlay = document.getElementById("turntable-play");
   const btnVinyl = document.getElementById("turntable-vinyl");
   const btnLid = document.getElementById("turntable-lid");
-  const btnSound = document.getElementById("turntable-sound");
+  const btnMute = document.getElementById("turntable-mute");
   const btnReset = document.getElementById("turntable-reset");
   const statusDot = document.getElementById("turntable-status-dot");
   const statusText = document.getElementById("turntable-status-text");
+  const timeText = document.getElementById("turntable-time");
   const hintText = document.getElementById("turntable-hint");
+  const progressBar = document.getElementById("turntable-progress");
+  const progressFill = document.getElementById("turntable-progress-fill");
+  const trackTitleEl = document.getElementById("turntable-track-title");
+  const trackArtistEl = document.getElementById("turntable-track-artist");
+  const trackAlbumEl = document.getElementById("turntable-track-album");
+  const audioNoticeEl = document.getElementById("turntable-audio-notice");
+  const appleLinkEl = document.getElementById("turntable-apple-link");
+  const tracklistEl = document.getElementById("turntable-tracklist");
+  const shelfRowEl = document.getElementById("vinyl-shelf-row");
+  const shelfLabelsEl = document.getElementById("vinyl-shelf-labels");
+  const audioEl = document.getElementById("turntable-audio");
 
   let renderer;
   try {
@@ -1263,35 +1225,161 @@ function initTurntable() {
   const beogram = buildBeogram4000c(textures);
   scene.add(beogram.root);
 
-  const audio = new VinylAudioEngine();
+  // Cache cover artwork images so 3D vinyl center labels swap instantaneously
+  const coverImageCache = new Map();
+  function loadCoverImage(src, onReady) {
+    if (coverImageCache.has(src)) {
+      const cached = coverImageCache.get(src);
+      if (cached.complete && cached.naturalWidth > 0) {
+        onReady(cached);
+      } else {
+        cached.addEventListener("load", () => onReady(cached), { once: true });
+      }
+      return;
+    }
+    const img = new Image();
+    img.decoding = "async";
+    img.addEventListener("load", () => onReady(img), { once: true });
+    img.src = src;
+    coverImageCache.set(src, img);
+  }
 
-  // Interactive turntable state (initial state mirrors the uploaded reference photo: lid open, bare radial platter)
+  // Interactive turntable state (initial pose matches uploaded Beogram 4000c photo: lid open, bare radial platter)
   const state = {
+    albumIndex: 0,
+    trackIndex: 0,
     playing: false,
     hasVinyl: false,
     lidOpen: true,
-    soundOn: false,
+    muted: false,
+    noticeKey: "",
     platterSpeed: 0,
     armX: ARM_PARK_X,
     armPitch: 0,
     playTrackProgress: 0,
     lidAngle: LID_OPEN_ANGLE,
     vinylDrop: 0,
-    resettingView: false,
     visible: true,
   };
 
-  function syncAudio() {
-    if (state.playing && state.soundOn) {
-      audio.start();
-    } else {
-      audio.stop();
+  function getActiveAlbum() {
+    return VINYL_COLLECTION[state.albumIndex] ?? VINYL_COLLECTION[0];
+  }
+
+  function getActiveTrack() {
+    const album = getActiveAlbum();
+    return album.tracks[state.trackIndex] ?? album.tracks[0];
+  }
+
+  function applyVinylArtwork() {
+    const album = getActiveAlbum();
+    const track = getActiveTrack();
+    const labelSrc = track.labelCover || album.sleeveCover;
+    textures.vinyl.updateLabel(null, album.accentColor, album.title.toUpperCase());
+    loadCoverImage(labelSrc, (img) => {
+      if (getActiveTrack() === track && getActiveAlbum() === album) {
+        textures.vinyl.updateLabel(img, album.accentColor, album.title.toUpperCase());
+      }
+    });
+  }
+
+  function syncAudioSource(resetTime = true) {
+    if (!audioEl) return;
+    const track = getActiveTrack();
+    if (audioEl.getAttribute("src") !== track.previewUrl) {
+      audioEl.src = track.previewUrl;
+      audioEl.load();
+    } else if (resetTime) {
+      audioEl.currentTime = 0;
     }
+    audioEl.muted = state.muted;
+  }
+
+  function syncProgressUI() {
+    const duration =
+      audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 30;
+    const current = audioEl ? audioEl.currentTime : 0;
+    const ratio = Math.min(1, Math.max(0, current / duration));
+
+    if (state.playing || current > 0) {
+      state.playTrackProgress = ratio;
+    } else {
+      state.playTrackProgress = 0;
+    }
+
+    if (progressFill) progressFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+    if (progressBar) progressBar.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+    if (timeText) timeText.textContent = `${formatTrackTime(current)} / ${formatTrackTime(duration)}`;
+  }
+
+  function renderTracklist() {
+    if (!tracklistEl) return;
+    const album = getActiveAlbum();
+    tracklistEl.innerHTML = "";
+    album.tracks.forEach((track, idx) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "turntable-track-chip" + (idx === state.trackIndex ? " is-current" : "");
+      chip.textContent = `${String(idx + 1).padStart(2, "0")} ${track.title}`;
+      chip.setAttribute("aria-pressed", String(idx === state.trackIndex));
+      chip.addEventListener("click", () => selectAlbumAndTrack(state.albumIndex, idx, true));
+      tracklistEl.appendChild(chip);
+    });
+  }
+
+  function renderShelf() {
+    if (!shelfRowEl || !shelfLabelsEl) return;
+    const lang = document.documentElement.lang === "zh" ? "zh" : "en";
+    const copy = TURNTABLE_COPY[lang];
+    shelfRowEl.innerHTML = "";
+    shelfLabelsEl.innerHTML = "";
+
+    VINYL_COLLECTION.forEach((album, idx) => {
+      const isSelected = idx === state.albumIndex;
+      const isOnPlatter = isSelected && state.hasVinyl;
+      const artistName = album.artist[lang] ?? album.artist.en;
+
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className =
+        "vinyl-sleeve-card" +
+        (isSelected ? " is-selected" : "") +
+        (isOnPlatter ? " is-on-platter" : "");
+      card.setAttribute("aria-pressed", String(isOnPlatter));
+      card.setAttribute("aria-label", `${album.title} — ${artistName} (${album.year})`);
+      card.innerHTML = `
+        <span class="vinyl-sleeve-stage">
+          <span class="vinyl-disc-peek" style="--disc-accent: ${album.accentColor}" aria-hidden="true"></span>
+          <span class="vinyl-sleeve-jacket">
+            <img class="vinyl-sleeve-cover" src="${album.sleeveCover}" alt="${album.title} — ${artistName}" width="600" height="600" loading="lazy" />
+            <span class="vinyl-sleeve-badge">
+              <span class="vinyl-sleeve-badge-dot" aria-hidden="true"></span>
+              <span>${copy.onPlatter}</span>
+            </span>
+          </span>
+        </span>
+      `;
+      card.addEventListener("click", () => handleShelfSelection(idx));
+      shelfRowEl.appendChild(card);
+
+      const labelBtn = document.createElement("button");
+      labelBtn.type = "button";
+      labelBtn.className = "vinyl-label-btn" + (isSelected ? " is-selected" : "");
+      labelBtn.innerHTML = `
+        <span class="vinyl-sleeve-title">${album.title}</span>
+        <span class="vinyl-sleeve-artist">${artistName} · ${album.year}</span>
+      `;
+      labelBtn.addEventListener("click", () => handleShelfSelection(idx));
+      shelfLabelsEl.appendChild(labelBtn);
+    });
   }
 
   function updateLabels() {
     const lang = document.documentElement.lang === "zh" ? "zh" : "en";
     const copy = TURNTABLE_COPY[lang];
+    const album = getActiveAlbum();
+    const track = getActiveTrack();
+    const artistName = album.artist[lang] ?? album.artist.en;
 
     if (btnPlay) {
       btnPlay.textContent = state.playing ? copy.pause : copy.play;
@@ -1307,10 +1395,10 @@ function initTurntable() {
       btnLid.textContent = state.lidOpen ? copy.lidOpen : copy.lidClosed;
       btnLid.setAttribute("aria-pressed", String(state.lidOpen));
     }
-    if (btnSound) {
-      btnSound.textContent = state.soundOn ? copy.soundOn : copy.soundOff;
-      btnSound.setAttribute("aria-pressed", String(state.soundOn));
-      btnSound.classList.toggle("is-active", state.soundOn);
+    if (btnMute) {
+      btnMute.textContent = state.muted ? copy.audioMuted : copy.audioOn;
+      btnMute.setAttribute("aria-pressed", String(state.muted));
+      btnMute.classList.toggle("is-active", state.muted);
     }
     if (btnReset) {
       btnReset.textContent = copy.reset;
@@ -1324,28 +1412,100 @@ function initTurntable() {
     if (hintText) {
       hintText.textContent = copy.hint;
     }
+    if (trackTitleEl) {
+      trackTitleEl.textContent = track.title;
+    }
+    if (trackArtistEl) {
+      trackArtistEl.textContent = artistName;
+    }
+    if (trackAlbumEl) {
+      trackAlbumEl.textContent = `· ${album.title} (${album.year})`;
+    }
+    if (appleLinkEl) {
+      appleLinkEl.href = track.appleMusicUrl;
+      appleLinkEl.textContent = copy.applePreview;
+    }
+    if (audioNoticeEl) {
+      audioNoticeEl.textContent = state.noticeKey ? copy[state.noticeKey] ?? "" : "";
+    }
     renderer.domElement.setAttribute("aria-label", copy.canvasAria);
     const controlsGroup = document.querySelector(".turntable-controls");
-    if (controlsGroup) {
-      controlsGroup.setAttribute("aria-label", copy.controlsAria);
+    if (controlsGroup) controlsGroup.setAttribute("aria-label", copy.controlsAria);
+    if (progressBar) progressBar.setAttribute("aria-label", copy.progressAria);
+    if (tracklistEl) tracklistEl.setAttribute("aria-label", copy.tracksAria);
+
+    renderTracklist();
+    renderShelf();
+    syncProgressUI();
+  }
+
+  async function startPlayback() {
+    state.hasVinyl = true;
+    state.playing = true;
+    state.noticeKey = "loading";
+    syncAudioSource(false);
+    updateLabels();
+
+    if (!audioEl) return;
+    if (audioEl.ended) audioEl.currentTime = 0;
+    try {
+      await audioEl.play();
+      state.noticeKey = "";
+    } catch {
+      state.noticeKey = "audioError";
     }
+    updateLabels();
+  }
+
+  function pausePlayback() {
+    state.playing = false;
+    state.noticeKey = "";
+    if (audioEl) audioEl.pause();
+    updateLabels();
   }
 
   function togglePlay() {
-    state.playing = !state.playing;
-    // Authentic Beogram 4000 behavior: place a vinyl record on platter when starting playback
-    if (state.playing && !state.hasVinyl) {
-      state.hasVinyl = true;
+    if (state.playing) {
+      pausePlayback();
+    } else {
+      startPlayback();
     }
-    syncAudio();
-    updateLabels();
+  }
+
+  function selectAlbumAndTrack(albumIdx, trackIdx, autoPlay = true) {
+    const albumChanged = albumIdx !== state.albumIndex;
+    state.albumIndex = albumIdx;
+    state.trackIndex = trackIdx;
+    state.hasVinyl = true;
+    if (albumChanged) {
+      state.vinylDrop = 0.08;
+    }
+    applyVinylArtwork();
+    syncAudioSource(true);
+    if (autoPlay) {
+      startPlayback();
+    } else {
+      updateLabels();
+    }
+  }
+
+  function handleShelfSelection(albumIdx) {
+    if (albumIdx === state.albumIndex && state.hasVinyl) {
+      togglePlay();
+      return;
+    }
+    selectAlbumAndTrack(albumIdx, 0, true);
   }
 
   function toggleVinyl() {
     state.hasVinyl = !state.hasVinyl;
-    if (!state.hasVinyl && state.playing) {
+    if (!state.hasVinyl) {
       state.playing = false;
-      syncAudio();
+      state.noticeKey = "";
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      }
     }
     updateLabels();
   }
@@ -1355,24 +1515,73 @@ function initTurntable() {
     updateLabels();
   }
 
-  function toggleSound() {
-    state.soundOn = !state.soundOn;
-    if (state.soundOn && !state.playing) {
-      state.playing = true;
-      state.hasVinyl = true;
-    }
-    syncAudio();
+  function toggleMute() {
+    state.muted = !state.muted;
+    if (audioEl) audioEl.muted = state.muted;
     updateLabels();
+  }
+
+  function seekToRatio(ratio) {
+    if (!audioEl) return;
+    const clamped = Math.min(1, Math.max(0, ratio));
+    const duration = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 30;
+    syncAudioSource(false);
+    audioEl.currentTime = clamped * duration;
+    if (!state.hasVinyl) state.hasVinyl = true;
+    syncProgressUI();
+    renderShelf();
   }
 
   btnPlay?.addEventListener("click", togglePlay);
   btnVinyl?.addEventListener("click", toggleVinyl);
   btnLid?.addEventListener("click", toggleLid);
-  btnSound?.addEventListener("click", toggleSound);
+  btnMute?.addEventListener("click", toggleMute);
   btnReset?.addEventListener("click", () => {
     orbit.targetTheta = defaultSpherical.theta;
     orbit.targetPhi = defaultSpherical.phi;
   });
+
+  if (progressBar) {
+    progressBar.addEventListener("click", (event) => {
+      const rect = progressBar.getBoundingClientRect();
+      if (rect.width > 0) {
+        seekToRatio((event.clientX - rect.left) / rect.width);
+      }
+    });
+    progressBar.addEventListener("keydown", (event) => {
+      if (!audioEl) return;
+      const duration = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 30;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        seekToRatio((audioEl.currentTime - 3) / duration);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        seekToRatio((audioEl.currentTime + 3) / duration);
+      }
+    });
+  }
+
+  if (audioEl) {
+    audioEl.addEventListener("timeupdate", syncProgressUI);
+    audioEl.addEventListener("loadedmetadata", syncProgressUI);
+    audioEl.addEventListener("playing", () => {
+      state.noticeKey = "";
+      updateLabels();
+    });
+    audioEl.addEventListener("ended", () => {
+      state.playing = false;
+      state.noticeKey = "";
+      audioEl.currentTime = 0;
+      updateLabels();
+    });
+    audioEl.addEventListener("error", () => {
+      state.noticeKey = "audioError";
+      updateLabels();
+    });
+  }
+
+  applyVinylArtwork();
+  syncAudioSource(true);
 
   // Smooth custom spherical drag orbit + click-on-deck play/pause raycasting
   const raycaster = new THREE.Raycaster();
@@ -1479,13 +1688,14 @@ function initTurntable() {
     beogram.vinylGroup.visible = state.vinylDrop > 0.02;
     beogram.vinylGroup.position.y = (1 - state.vinylDrop) * 0.24;
 
-    // 3. Linear tangential arm carriage glide + subtle tracking across grooves
-    if (state.playing) {
-      state.playTrackProgress = (state.playTrackProgress + dt * 0.0085) % 1;
-    } else {
+    // 3. Linear tangential arm carriage glide synchronized with real audio progress
+    if (state.playing && (!audioEl || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0)) {
+      state.playTrackProgress = (state.playTrackProgress + dt * 0.03) % 1;
+    } else if (!state.playing && (!audioEl || audioEl.currentTime === 0)) {
       state.playTrackProgress += (0 - state.playTrackProgress) * ease;
     }
-    const targetArmX = state.playing
+    const armEngaged = state.hasVinyl && (state.playing || (audioEl && audioEl.currentTime > 0));
+    const targetArmX = armEngaged
       ? THREE.MathUtils.lerp(ARM_PLAY_START_X, ARM_PLAY_END_X, state.playTrackProgress)
       : ARM_PARK_X;
     state.armX += (targetArmX - state.armX) * (1 - Math.exp(-4.2 * dt));

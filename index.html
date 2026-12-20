@@ -17,9 +17,9 @@
     />
     <link rel="icon" type="image/jpeg" href="assets/yuxuan-fu.jpg?v=2" />
     <link rel="apple-touch-icon" href="assets/yuxuan-fu.jpg?v=2" />
-    <link rel="stylesheet" href="style.css?v=5" />
-    <script src="script.js?v=4" defer></script>
-    <script type="module" src="turntable.js?v=2"></script>
+    <link rel="stylesheet" href="style.css?v=6" />
+    <script src="script.js?v=5" defer></script>
+    <script type="module" src="turntable.js?v=3"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -248,14 +248,67 @@
               <button class="turntable-btn" id="turntable-play" type="button" aria-pressed="false">Play</button>
               <button class="turntable-btn" id="turntable-vinyl" type="button" aria-pressed="false">Vinyl: Off</button>
               <button class="turntable-btn" id="turntable-lid" type="button" aria-pressed="true">Lid: Open</button>
-              <button class="turntable-btn" id="turntable-sound" type="button" aria-pressed="false">Sound: Off</button>
+              <button class="turntable-btn" id="turntable-mute" type="button" aria-pressed="false">Audio: On</button>
               <button class="turntable-btn turntable-btn-muted" id="turntable-reset" type="button">Reset view</button>
             </div>
             <div class="turntable-status" aria-live="polite">
               <span class="turntable-dot" id="turntable-status-dot" aria-hidden="true"></span>
               <span id="turntable-status-text">Standby</span>
+              <span class="turntable-time" id="turntable-time">0:00 / 0:30</span>
             </div>
           </div>
+
+          <div class="turntable-now-playing">
+            <div
+              class="turntable-progress"
+              id="turntable-progress"
+              role="slider"
+              tabindex="0"
+              aria-label="Playback progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div class="turntable-progress-fill" id="turntable-progress-fill"></div>
+            </div>
+
+            <div class="turntable-now-row">
+              <p class="turntable-now-track">
+                <span class="turntable-now-title" id="turntable-track-title">Automatic</span>
+                <span class="turntable-now-sep" aria-hidden="true">—</span>
+                <span id="turntable-track-artist">Utada Hikaru</span>
+                <span class="turntable-now-album" id="turntable-track-album">· First Love (1999)</span>
+              </p>
+              <p class="turntable-now-aside">
+                <span class="turntable-audio-notice" id="turntable-audio-notice" aria-live="polite"></span>
+                <a
+                  id="turntable-apple-link"
+                  href="https://music.apple.com/album/automatic-remastered-2014/1440763349?i=1440763351"
+                  target="_blank"
+                  rel="noreferrer"
+                >Preview · Apple Music ↗</a>
+              </p>
+            </div>
+
+            <div class="turntable-tracklist" id="turntable-tracklist" role="group" aria-label="Album preview tracks"></div>
+          </div>
+
+          <div class="vinyl-rack" aria-labelledby="vinyl-rack-title">
+            <div class="vinyl-rack-header">
+              <h3 id="vinyl-rack-title" data-i18n="vinylRackTitle">Record Shelf</h3>
+              <p class="vinyl-rack-caption" id="vinyl-rack-caption" data-i18n="vinylRackCaption">
+                2 LPs · Select a sleeve to spin
+              </p>
+            </div>
+
+            <div class="vinyl-shelf">
+              <div class="vinyl-shelf-row" id="vinyl-shelf-row"></div>
+              <div class="vinyl-shelf-ledge" aria-hidden="true"></div>
+              <div class="vinyl-shelf-labels" id="vinyl-shelf-labels"></div>
+            </div>
+          </div>
+
+          <audio id="turntable-audio" preload="none"></audio>
         </div>
       </section>
     </main>
